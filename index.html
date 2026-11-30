@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="CycleFast ✨" />
+  <link rel="apple-touch-icon" href="logo.jpg" />
   <title>CycleFast ✨ — Cycle-Synced Fasting & Self-Love</title>
 
   <!-- Google Fonts: Quicksand & Fraunces for soft, warm, feminine typography -->
@@ -685,9 +686,9 @@
           background_color: '#FFF9FA',
           theme_color: '#C85A77',
           icons: [
-            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
-            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
-          ]
+			{ src: 'logo.jpg', sizes: '192x192', type: 'image/png' },
+			{ src: 'logo.jpg', sizes: '512x512', type: 'image/png' }
+			]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         const manifestLink = document.createElement('link');
