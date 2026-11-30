@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#E87A90" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CycleFast ✨" />
+  <title>CycleFast ✨ — Cycle-Synced Fasting & Self-Love</title>
+
+  <!-- Google Fonts: Quicksand & Fraunces for soft, warm, feminine typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FFF9FA',
+            sand: '#FCEEF1',
+            blush: {
+              light: '#FFF0F3',
+              DEFAULT: '#FAD2DC',
+              deep: '#F4ACB7',
+            },
+            berry: {
+              DEFAULT: '#C85A77',
+              hover: '#B34864',
+              soft: '#FDE8EE',
+            },
+            mauve: {
+              DEFAULT: '#7A495A',
+              light: '#966173',
+              muted: '#F6E6EC',
+            },
+            champagne: {
+              DEFAULT: '#E6B89C',
+              soft: '#FDF3EC',
+            },
+            ink: '#3D2630',
+            muted: '#8C6D79',
+          },
+          fontFamily: {
+            sans: ['Quicksand', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          boxShadow: {
+            soft: '0 10px 30px -6px rgba(200, 90, 119, 0.12)',
+            glow: '0 6px 24px -4px rgba(232, 122, 144, 0.28)',
+            nav: '0 -6px 24px rgba(122, 73, 90, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom base & cozy feminine app polish */
+    html, body {
+      background: linear-gradient(180deg, #FFF5F7 0%, #FFF9FA 45%, #FDF2F5 100%);
+      color: #3D2630;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Smooth circular progress ring transition */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.5s ease-out, stroke 0.4s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Subtle floating heart/sparkle pulse */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .animate-float {
+      animation: gentleFloat 3s ease-in-out infinite;
+    }
+
+    /* Custom soft pastel scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F4ACB7;
+      border-radius: 9999px;
+    }
+
+    /* Safe area padding for iOS notch / home indicator */
+    .pb-safe {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 16px));
+    }
+    .nav-safe {
+      padding-bottom: calc(0.55rem + env(safe-area-inset-bottom, 8px));
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-berry/20 selection:text-berry">
+
+  <!-- Main Mobile App Container -->
+  <div class="max-w-md mx-auto min-h-screen bg-cream/90 relative flex flex-col shadow-xl sm:border-x sm:border-sand overflow-x-hidden">
+
+    <!-- Soft Pastel Top Glow Blob -->
+    <div class="w-72 h-72 rounded-full bg-blush/40 blur-3xl absolute -top-24 -left-16 pointer-events-none"></div>
+    <div class="w-64 h-64 rounded-full bg-champagne/25 blur-3xl absolute top-40 -right-20 pointer-events-none"></div>
+
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 bg-cream/85 backdrop-blur-md border-b border-sand px-5 pt-4 pb-3 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gradient-to-br from-berry to-blush-deep text-white text-sm shadow-sm">🌸</span>
+          <h1 class="font-serif text-xl font-semibold tracking-tight text-mauve">CycleFast</h1>
+        </div>
+        <p id="header-date-label" class="text-xs font-medium text-muted mt-0.5">Loading date...</p>
+      </div>
+
+      <!-- Current Cycle Day & Phase Pill -->
+      <div class="text-right">
+        <div class="inline-flex items-center gap-1.5 bg-white/90 border border-blush px-3 py-1.5 rounded-full shadow-sm">
+          <span id="header-cycle-day" class="text-sm font-bold text-mauve">Day —</span>
+          <span class="text-blush-deep">•</span>
+          <span id="header-cycle-phase" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-berry-soft text-berry">Phase</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner (Replaces alert() cleanly) -->
+    <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-sm pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+      <div id="toast-box" class="bg-gradient-to-r from-mauve to-berry text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-lg flex items-center justify-between gap-3">
+        <span id="toast-message">Saved with love ✨</span>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN VIEWPORT CONTENT                                                 -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 px-5 pt-4 pb-safe space-y-5 relative z-10">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: TODAY (DASHBOARD)                                            -->
+      <!-- =================================================================== -->
+      <section id="tab-today" class="space-y-4">
+
+        <!-- 1. Cozy Daily Affirmation & "Need a little boost?" Card -->
+        <div class="bg-gradient-to-br from-white via-blush-light to-champagne-soft rounded-3xl p-4 border border-blush shadow-soft relative overflow-hidden">
+          <div class="flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-berry">
+                <span>✨ Daily Love Note</span>
+              </div>
+              <p id="daily-affirmation-text" class="font-serif italic text-[15px] text-mauve leading-snug">
+                “You are glowing from the inside out. Trust your body’s natural rhythm today 🌸”
+              </p>
+            </div>
+            <span class="text-xl animate-float select-none">🌷</span>
+          </div>
+
+          <div class="mt-3 pt-2.5 border-t border-blush/60 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-muted font-medium">Having a tough craving?</span>
+            <button
+              type="button"
+              onclick="cycleAffirmationBoost()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-berry-soft text-berry border border-blush text-xs font-bold shadow-xs active:scale-95 transition"
+            >
+              <span>Need a little boost? ✨</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Daily Cycle Target & Phase Love Note Card -->
+        <div class="bg-gradient-to-br from-mauve via-berry to-[#D9728C] text-white rounded-3xl p-5 shadow-glow relative overflow-hidden">
+          <!-- Decorative soft floral/sparkle circles -->
+          <div class="w-36 h-36 rounded-full bg-white/10 absolute -right-10 -top-10 pointer-events-none"></div>
+          <div class="w-20 h-20 rounded-full bg-champagne/20 absolute -left-6 -bottom-6 pointer-events-none"></div>
+
+          <div class="flex items-start justify-between gap-3 relative z-10">
+            <div>
+              <p class="text-xs uppercase tracking-wider text-white/85 font-bold">Today's Cycle Rhythm 🌙</p>
+              <h2 id="today-target-headline" class="font-serif text-2xl font-semibold mt-1">16h Fast / 8h Nourish</h2>
+            </div>
+            <button onclick="switchTab('cycle')" class="text-xs bg-white/20 hover:bg-white/30 active:scale-95 transition px-3.5 py-1.5 rounded-full font-bold backdrop-blur-xs">
+              Edit Rule
+            </button>
+          </div>
+
+          <p id="today-phase-tip" class="text-xs text-white/95 leading-relaxed mt-3 bg-white/15 backdrop-blur-xs rounded-2xl p-3 font-medium">
+            Estrogen is rising, boosting your glow and energy. Your body handles longer fasting windows smoothly right now ✨
+          </p>
+
+          <!-- 12:00 PM Break-Fast Planner Callout -->
+          <div class="mt-3 bg-white/95 text-ink rounded-2xl p-3.5 shadow-sm border border-blush/80 flex items-center justify-between gap-3 relative z-10">
+            <div class="space-y-0.5">
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-berry">
+                <span>🕛 12:00 PM Break-Fast Goal</span>
+              </div>
+              <p id="noon-planner-text" class="text-xs font-bold text-mauve leading-snug">
+                To eat at 12:00 PM tomorrow, start fasting by 8:00 PM tonight ✨
+              </p>
+            </div>
+            <button
+              id="noon-planner-btn"
+              type="button"
+              onclick="downloadNoonStartICS()"
+              title="Save 1-hr warning before tonight's start time"
+              class="shrink-0 px-3 py-2 rounded-xl bg-berry-soft hover:bg-blush text-berry font-bold text-[11px] transition active:scale-95 flex items-center gap-1"
+            >
+              <span>🔔 1h Alert</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Live Fasting Timer Card -->
+        <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft flex flex-col items-center">
+          <!-- Status Badge -->
+          <div id="timer-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-berry-soft text-berry mb-2">
+            <span id="timer-status-dot" class="w-2 h-2 rounded-full bg-berry animate-pulse"></span>
+            <span id="timer-status-text">Fasting Window Active ✨</span>
+          </div>
+
+          <!-- Circular SVG Progress Ring -->
+          <div class="relative w-56 h-56 flex items-center justify-center my-1">
+            <svg class="w-full h-full" viewBox="0 0 220 220">
+              <defs>
+                <linearGradient id="fastGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E87A90" />
+                  <stop offset="100%" stop-color="#C85A77" />
+                </linearGradient>
+                <linearGradient id="eatGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#E6B89C" />
+                  <stop offset="100%" stop-color="#966173" />
+                </linearGradient>
+              </defs>
+              <!-- Background Track -->
+              <circle
+                cx="110"
+                cy="110"
+                r="96"
+                fill="none"
+                stroke="#FCEEF1"
+                stroke-width="14"
+              />
+              <!-- Active Progress Arc -->
+              <circle
+                id="timer-progress-ring"
+                class="progress-ring__circle"
+                cx="110"
+                cy="110"
+                r="96"
+                fill="none"
+                stroke="url(#fastGradient)"
+                stroke-width="14"
+                stroke-linecap="round"
+                stroke-dasharray="603.185789"
+                stroke-dashoffset="603.185789"
+              />
+            </svg>
+
+            <!-- Center Readout -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+              <span id="timer-primary-label" class="text-[11px] uppercase tracking-wider text-muted font-bold">Elapsed Time</span>
+              <div id="timer-main-clock" class="text-3xl font-bold tracking-tight text-ink tabular-nums mt-0.5">00:00:00</div>
+              <div id="timer-sub-info" class="text-xs text-muted mt-1 font-semibold">16h 00m remaining</div>
+              <div id="timer-percent-pill" class="mt-2 text-[11px] font-bold px-3 py-0.5 rounded-full bg-sand text-berry">0% of goal</div>
+            </div>
+          </div>
+
+          <!-- Encouraging Milestone Micro-Message under Ring -->
+          <div id="timer-milestone-banner" class="w-full text-center bg-blush-light/80 border border-blush/70 rounded-2xl px-3.5 py-2 mt-1 mb-2">
+            <p id="timer-milestone-text" class="text-xs font-bold text-mauve">
+              Just getting started—grab some cozy herbal tea! 🍵
+            </p>
+          </div>
+
+          <!-- Start & Target End Metadata -->
+          <div class="w-full grid grid-cols-2 gap-3 mt-1 pt-3 border-t border-sand text-center">
+            <div class="bg-cream rounded-2xl p-2.5 border border-sand">
+              <p class="text-[11px] text-muted font-semibold" id="meta-left-label">Started</p>
+              <p class="text-xs font-bold text-ink mt-0.5" id="meta-left-value">—</p>
+            </div>
+            <div class="bg-cream rounded-2xl p-2.5 border border-sand">
+              <p class="text-[11px] text-muted font-semibold" id="meta-right-label">Target End</p>
+              <p class="text-xs font-bold text-berry mt-0.5" id="meta-right-value">—</p>
+            </div>
+          </div>
+
+          <!-- Primary Action Button + Manual Time Adjust -->
+          <div class="w-full mt-4 space-y-2.5">
+            <button
+              id="primary-fast-btn"
+              onclick="handlePrimaryFastAction()"
+              class="w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-gradient-to-r from-berry to-[#E06D88] hover:opacity-95 active:scale-[0.99] transition shadow-glow flex items-center justify-center gap-2 text-base"
+            >
+              <span id="primary-fast-btn-text">End Fast & Nourish 🍓</span>
+            </button>
+
+            <button
+              onclick="openTimeAdjustModal()"
+              class="w-full py-2 text-xs font-semibold text-muted hover:text-berry transition flex items-center justify-center gap-1"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
+              </svg>
+              <span id="adjust-time-link-text">Forgot to tap on time? Edit start/end timestamp</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. 1-Hour Smart Reminders & Calendar Alert Card -->
+        <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-sm text-ink flex items-center gap-1.5">
+                <span>1-Hour Gentle Reminders</span>
+                <span>🔔</span>
+              </h3>
+              <p class="text-xs text-muted font-medium mt-0.5">Get notified 1 hr before fasting starts or ends</p>
+            </div>
+            <!-- Toggle Switch -->
+            <button
+              id="notif-toggle-btn"
+              onclick="toggleBrowserNotifications()"
+              role="switch"
+              aria-checked="false"
+              class="w-12 h-7 rounded-full bg-sand p-1 transition-colors duration-200 flex items-center focus:outline-none"
+            >
+              <span id="notif-toggle-knob" class="w-5 h-5 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0"></span>
+            </button>
+          </div>
+
+          <div id="notif-status-banner" class="text-xs bg-cream rounded-2xl p-3 text-muted font-medium border border-sand flex items-start gap-2.5">
+            <span class="text-sm shrink-0">💌</span>
+            <span id="notif-next-alert-text">Enable alerts or save a lock-screen calendar reminder below.</span>
+          </div>
+
+          <!-- Download .ics Calendar Event Button -->
+          <button
+            onclick="downloadNextMilestoneICS()"
+            class="w-full py-3 px-4 rounded-2xl bg-mauve-muted hover:bg-blush/50 text-mauve font-bold text-xs transition flex items-center justify-center gap-2 active:scale-[0.99]"
+          >
+            <svg class="w-4 h-4 text-berry" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+            </svg>
+            <span id="ics-btn-label">Save 1-Hr Lock Screen Alert (.ics) ✨</span>
+          </button>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: CYCLE & RULES (PERIOD LOGGER & CUSTOM DAY SCHEDULE)          -->
+      <!-- =================================================================== -->
+      <section id="tab-cycle" class="hidden space-y-5">
+
+        <!-- 1. Period Logger Card -->
+        <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-serif text-lg font-semibold text-mauve">Period & Cycle Log 🌸</h2>
+              <p class="text-xs text-muted font-medium">Day 1 is the first day of your flow</p>
+            </div>
+            <div class="text-right bg-blush-light px-3 py-1.5 rounded-2xl border border-blush">
+              <span class="block text-[10px] uppercase tracking-wider text-berry font-bold">Avg Cycle</span>
+              <span id="avg-cycle-length" class="text-sm font-bold text-mauve">28 Days</span>
+            </div>
+          </div>
+
+          <!-- Log New Period Form -->
+          <form onsubmit="handleLogPeriod(event)" class="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label for="period-start-input" class="block text-xs font-bold text-ink mb-1">Period Start *</label>
+              <input
+                type="date"
+                id="period-start-input"
+                required
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
+              />
+            </div>
+            <div>
+              <label for="period-end-input" class="block text-xs font-bold text-ink mb-1">Period End (Opt.)</label>
+              <input
+                type="date"
+                id="period-end-input"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
+              />
+            </div>
+            <div class="col-span-2">
+              <button
+                type="submit"
+                class="w-full py-3 rounded-2xl bg-gradient-to-r from-mauve to-berry hover:opacity-95 text-white font-bold text-sm transition active:scale-[0.99] shadow-sm"
+              >
+                Save Period Dates 💕
+              </button>
+            </div>
+          </form>
+
+          <!-- Past Logged Cycles List -->
+          <div class="pt-2 border-t border-sand">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Logged Cycles</h3>
+            <div id="period-history-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Custom Fasting Hours by Cycle Day -->
+        <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft space-y-4">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="font-serif text-lg font-semibold text-mauve">Your Cycle Fasting Plan ✨</h2>
+              <p class="text-xs text-muted font-medium mt-0.5">Customize your exact fasting hours per cycle day. CycleFast adjusts automatically for you.</p>
+            </div>
+          </div>
+
+          <!-- Quick Bulk Fill Helper -->
+          <div class="bg-blush-light/60 rounded-2xl p-3 border border-blush space-y-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-berry">Quick Range Fill 🌷</p>
+            <div class="grid grid-cols-4 gap-2 items-end">
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">From Day</label>
+                <input type="number" id="bulk-from" min="1" max="35" value="1" class="w-full px-2 py-1.5 rounded-xl bg-white border border-blush text-xs font-bold text-center text-ink" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">To Day</label>
+                <input type="number" id="bulk-to" min="1" max="35" value="10" class="w-full px-2 py-1.5 rounded-xl bg-white border border-blush text-xs font-bold text-center text-ink" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-muted mb-0.5">Fast Hrs</label>
+                <input type="number" id="bulk-hours" min="0" max="24" step="0.5" value="16" class="w-full px-2 py-1.5 rounded-xl bg-white border border-blush text-xs font-bold text-center text-ink" />
+              </div>
+              <button
+                type="button"
+                onclick="applyBulkSchedule()"
+                class="py-1.5 px-2 rounded-xl bg-berry text-white text-xs font-bold hover:bg-berry-hover transition"
+              >
+                Apply
+              </button>
+            </div>
+          </div>
+
+          <!-- Day 1 to 32 Interactive Table -->
+          <div class="border border-blush rounded-2xl overflow-hidden">
+            <div class="grid grid-cols-12 bg-sand px-3 py-2 text-[11px] font-bold text-mauve uppercase tracking-wider">
+              <div class="col-span-3">Day</div>
+              <div class="col-span-4">Phase</div>
+              <div class="col-span-5 text-right">Fast &rarr; 12PM Eat</div>
+            </div>
+            <div id="cycle-rules-list" class="divide-y divide-sand max-h-96 overflow-y-auto">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="flex gap-2.5 pt-1">
+            <button
+              onclick="saveCycleRules()"
+              class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-mauve to-berry hover:opacity-95 text-white font-bold text-sm transition shadow-sm"
+            >
+              Save My Schedule ✨
+            </button>
+            <button
+              onclick="restoreDefaultSchedule()"
+              class="px-4 py-3 rounded-2xl bg-sand hover:bg-blush/50 text-mauve font-bold text-xs transition"
+            >
+              Defaults
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: HISTORY (COMPLETED FAST LOGS & DATA MANAGEMENT)              -->
+      <!-- =================================================================== -->
+      <section id="tab-history" class="hidden space-y-5">
+
+        <!-- Summary Stats Row -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white/95 rounded-2xl p-3.5 border border-blush shadow-soft text-center">
+            <span class="block text-[11px] text-muted font-semibold">Completed</span>
+            <span id="stat-total-fasts" class="text-xl font-bold text-mauve mt-0.5 block">0</span>
+          </div>
+          <div class="bg-white/95 rounded-2xl p-3.5 border border-blush shadow-soft text-center">
+            <span class="block text-[11px] text-muted font-semibold">Goals Met</span>
+            <span id="stat-goals-met" class="text-xl font-bold text-berry mt-0.5 block">0%</span>
+          </div>
+          <div class="bg-white/95 rounded-2xl p-3.5 border border-blush shadow-soft text-center">
+            <span class="block text-[11px] text-muted font-semibold">Avg Fast</span>
+            <span id="stat-avg-hours" class="text-xl font-bold text-ink mt-0.5 block">0h</span>
+          </div>
+        </div>
+
+        <!-- Fasting History List -->
+        <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-lg font-semibold text-mauve">Your Glow Journey 🌷</h2>
+            <button
+              onclick="openManualPastFastModal()"
+              class="text-xs font-bold px-3 py-1.5 rounded-full bg-berry-soft text-berry hover:bg-blush/60 transition"
+            >
+              + Log Past Fast
+            </button>
+          </div>
+
+          <div id="fast-history-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Demo Data / Reset Controls -->
+        <div class="bg-blush-light/80 rounded-3xl p-4 border border-blush flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-mauve">Private Device Storage 🔒</p>
+            <p class="text-[11px] text-muted font-medium">All logs stay 100% private on your phone.</p>
+          </div>
+          <div class="flex gap-2">
+            <button
+              onclick="loadDemoData(true)"
+              class="px-3 py-2 rounded-xl bg-white border border-blush text-xs font-bold text-mauve hover:bg-cream transition"
+            >
+              Demo
+            </button>
+            <button
+              onclick="confirmClearAllData()"
+              class="px-3 py-2 rounded-xl bg-berry-soft text-berry text-xs font-bold hover:bg-berry hover:text-white transition"
+            >
+              Clear All
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- BOTTOM MOBILE NAVIGATION BAR                                          -->
+    <!-- ===================================================================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-md border-t border-blush shadow-nav z-40 nav-safe px-4 pt-2">
+      <div class="grid grid-cols-3 gap-1.5">
+        <!-- Nav: Today -->
+        <button
+          id="nav-btn-today"
+          onclick="switchTab('today')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-berry font-bold transition"
+        >
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-[11px]">Today</span>
+        </button>
+
+        <!-- Nav: Cycle & Rules -->
+        <button
+          id="nav-btn-cycle"
+          onclick="switchTab('cycle')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted hover:text-berry font-semibold transition"
+        >
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+          <span class="text-[11px]">Cycle & Rules</span>
+        </button>
+
+        <!-- Nav: History -->
+        <button
+          id="nav-btn-history"
+          onclick="switchTab('history')"
+          class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-muted hover:text-berry font-semibold transition"
+        >
+          <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+          </svg>
+          <span class="text-[11px]">Journey</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: ADJUST ACTIVE TIMESTAMP / LOG PAST FAST / EDIT ENTRY           -->
+    <!-- ===================================================================== -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-ink/40 backdrop-blur-xs z-50 hidden items-end sm:items-center justify-center p-4">
+      <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl border border-blush space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 id="modal-title" class="font-serif text-lg font-semibold text-mauve">Adjust Timestamp ✨</h3>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-sand text-muted hover:text-ink flex items-center justify-center font-bold">✕</button>
+        </div>
+
+        <form id="modal-form" onsubmit="handleModalSubmit(event)" class="space-y-3.5">
+          <input type="hidden" id="modal-mode" value="adjust-active" />
+          <input type="hidden" id="modal-edit-id" value="" />
+
+          <div id="modal-start-group">
+            <label for="modal-start-dt" class="block text-xs font-bold text-ink mb-1">Fast Start Date & Time</label>
+            <input
+              type="datetime-local"
+              id="modal-start-dt"
+              required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
+            />
+          </div>
+
+          <div id="modal-end-group" class="hidden">
+            <label for="modal-end-dt" class="block text-xs font-bold text-ink mb-1">Fast End Date & Time</label>
+            <input
+              type="datetime-local"
+              id="modal-end-dt"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
+            />
+          </div>
+
+          <div id="modal-target-group" class="hidden">
+            <label for="modal-target-hrs" class="block text-xs font-bold text-ink mb-1">Target Fasting Hours</label>
+            <input
+              type="number"
+              id="modal-target-hrs"
+              min="1"
+              max="72"
+              step="0.5"
+              value="16"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
+            />
+          </div>
+
+          <div class="flex gap-2.5 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-sand text-mauve font-bold text-sm">
+              Cancel
+            </button>
+            <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-mauve to-berry text-white font-bold text-sm shadow-sm">
+              Save Changes 💕
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL: CONFIRM CLEAR DATA (Custom UI instead of window.confirm)       -->
+    <!-- ===================================================================== -->
+    <div id="confirm-backdrop" class="fixed inset-0 bg-ink/40 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-blush space-y-4">
+        <h3 class="font-serif text-lg font-semibold text-mauve">Clear All Local Data? 🌸</h3>
+        <p class="text-xs text-muted font-medium leading-relaxed">
+          This will erase your logged periods, fasting history, and active timer on this device, and reset your schedule to defaults.
+        </p>
+        <div class="flex gap-2.5">
+          <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-2xl bg-sand text-mauve font-bold text-xs">
+            Keep My Data
+          </button>
+          <button onclick="executeClearAllData()" class="flex-1 py-2.5 rounded-2xl bg-berry text-white font-bold text-xs">
+            Yes, Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC & PWA MANIFEST REGISTRATION                -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * 1. DYNAMIC PWA MANIFEST & SERVICE WORKER SETUP
+     */
+    (function initPWAMetadata() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" fill="#C85A77"/><circle cx="256" cy="256" r="150" fill="none" stroke="#FFF9FA" stroke-width="28"/><path d="M256 160v96l64 42" fill="none" stroke="#FAD2DC" stroke-width="28" stroke-linecap="round"/></svg>`;
+        const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+        const manifest = {
+          name: 'CycleFast ✨ — Cycle-Synced Fasting Tracker',
+          short_name: 'CycleFast',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FFF9FA',
+          theme_color: '#C85A77',
+          icons: [
+            { src: iconUrl, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestLink = document.createElement('link');
+        manifestLink.rel = 'manifest';
+        manifestLink.href = URL.createObjectURL(blob);
+        document.head.appendChild(manifestLink);
+      } catch (e) {
+        console.warn('Inline manifest setup skipped:', e);
+      }
+    })();
+
+    /**
+     * 2. CONSTANTS, AFFIRMATIONS & DEFAULT CYCLE-SYNCED PROTOCOL
+     */
+    const STORAGE_KEY = 'cyclefast_app_state_v1';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 96; // 603.185789
+
+    const AFFIRMATION_QUOTES = [
+      '“You are glowing from the inside out. Trust your body’s natural rhythm today 🌸”',
+      '“Hydrate, take a deep breath, and honor your feminine energy—you’re doing amazing 💕”',
+      '“Listening to your cycle is the ultimate act of self-love and grace 🌷”',
+      '“Cravings are temporary waves—sip some sparkling water or herbal tea, gorgeous 🍵✨”',
+      '“Remember: if your body truly feels dizzy or depleted, ending a fast early to nourish yourself is always a win 🍓”',
+      '“Every hour you honor your rhythm, you’re supporting your hormones and inner radiance 🌙✨”',
+      '“Be gentle with yourself today. Progress isn’t perfection—it’s tuning in with love 💗”',
+      '“You are strong, intuitive, and in sync with your body’s natural wisdom 🦋”'
+    ];
+    let currentAffirmationIndex = 0;
+
+    function cycleAffirmationBoost() {
+      currentAffirmationIndex = (currentAffirmationIndex + 1) % AFFIRMATION_QUOTES.length;
+      const el = document.getElementById('daily-affirmation-text');
+      if (el) {
+        el.style.opacity = '0.3';
+        setTimeout(() => {
+          el.textContent = AFFIRMATION_QUOTES[currentAffirmationIndex];
+          el.style.opacity = '1';
+        }, 150);
+      }
+      showToast('Sending you a little extra love & strength ✨💕');
+    }
+
+    // Default 32-day cycle fasting hours protocol (editable by user)
+    function createDefaultRules() {
+      const rules = {};
+      for (let day = 1; day <= 32; day++) {
+        if (day <= 4) rules[day] = 15;       // Menstrual early: gentle 15h
+        else if (day <= 10) rules[day] = 17; // Follicular power window: 17h
+        else if (day <= 15) rules[day] = 13; // Ovulatory hormone surge: gentle 13h
+        else if (day <= 19) rules[day] = 15; // Early Luteal dip: moderate 15h
+        else rules[day] = 12;                // Late Luteal (progesterone): gentle 12h
+      }
+      return rules;
+    }
+
+    /**
+     * 3. APPLICATION STATE
+     */
+    let appState = {
+      periods: [],          // Array of { id, startDate: 'YYYY-MM-DD', endDate: 'YYYY-MM-DD' | '' }
+      cycleRules: {},       // Map of { [dayNumber]: hours }
+      activeFast: null,     // { startTime: ISOString, targetHours: number, cycleDay: number } | null
+      lastFastEndTime: null,// ISOString of when last fast ended (to track eating window & next fast alert)
+      fastHistory: [],      // Array of { id, startTime, endTime, targetHours, actualHours, cycleDay }
+      notificationsEnabled: false,
+      notifiedMilestones: {} // Tracks fired notification keys so we don't spam
+    };
+
+    let timerInterval = null;
+
+    /**
+     * 4. INITIALIZATION & STORAGE PERSISTENCE
+     */
+    function initApp() {
+      // Pick a welcoming daily affirmation based on day of month
+      currentAffirmationIndex = new Date().getDate() % AFFIRMATION_QUOTES.length;
+      const affEl = document.getElementById('daily-affirmation-text');
+      if (affEl) affEl.textContent = AFFIRMATION_QUOTES[currentAffirmationIndex];
+
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          appState = { ...appState, ...JSON.parse(saved) };
+          if (!appState.cycleRules || Object.keys(appState.cycleRules).length === 0) {
+            appState.cycleRules = createDefaultRules();
+          }
+        } catch (err) {
+          console.error('Corrupted state, loading demo data', err);
+          loadDemoData(false);
+        }
+      } else {
+        loadDemoData(false);
+      }
+
+      renderAll();
+      startLiveTicker();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        showToast('Could not save to local storage.');
+      }
+    }
+
+    function loadDemoData(notify = true) {
+      const now = new Date();
+
+      // Set latest period start to 7 days ago -> Today is Cycle Day 8 (Follicular)
+      const latestPeriodStart = new Date(now);
+      latestPeriodStart.setDate(now.getDate() - 7);
+      const latestPeriodEnd = new Date(latestPeriodStart);
+      latestPeriodEnd.setDate(latestPeriodStart.getDate() + 4);
+
+      // Previous period 36 days ago (29-day cycle)
+      const prevPeriodStart = new Date(now);
+      prevPeriodStart.setDate(now.getDate() - 36);
+      const prevPeriodEnd = new Date(prevPeriodStart);
+      prevPeriodEnd.setDate(prevPeriodStart.getDate() + 4);
+
+      const rules = createDefaultRules();
+
+      // Active fast started 11 hours and 20 minutes ago
+      const activeStart = new Date(now.getTime() - (11 * 60 + 20) * 60 * 1000);
+
+      // Sample completed fasts
+      const sampleHistory = [
+        {
+          id: 'demo-1',
+          startTime: new Date(now.getTime() - 35 * 3600 * 1000).toISOString(),
+          endTime: new Date(now.getTime() - 18 * 3600 * 1000).toISOString(),
+          targetHours: 17,
+          actualHours: 17.0,
+          cycleDay: 7
+        },
+        {
+          id: 'demo-2',
+          startTime: new Date(now.getTime() - 59 * 3600 * 1000).toISOString(),
+          endTime: new Date(now.getTime() - 42.5 * 3600 * 1000).toISOString(),
+          targetHours: 17,
+          actualHours: 16.5,
+          cycleDay: 6
+        },
+        {
+          id: 'demo-3',
+          startTime: new Date(now.getTime() - 83 * 3600 * 1000).toISOString(),
+          endTime: new Date(now.getTime() - 66 * 3600 * 1000).toISOString(),
+          targetHours: 17,
+          actualHours: 17.0,
+          cycleDay: 5
+        }
+      ];
+
+      appState = {
+        periods: [
+          {
+            id: 'p-latest',
+            startDate: toLocalDateInputString(latestPeriodStart),
+            endDate: toLocalDateInputString(latestPeriodEnd)
+          },
+          {
+            id: 'p-prev',
+            startDate: toLocalDateInputString(prevPeriodStart),
+            endDate: toLocalDateInputString(prevPeriodEnd)
+          }
+        ],
+        cycleRules: rules,
+        activeFast: {
+          startTime: activeStart.toISOString(),
+          targetHours: rules[8] || 17,
+          cycleDay: 8
+        },
+        lastFastEndTime: sampleHistory[0].endTime,
+        fastHistory: sampleHistory,
+        notificationsEnabled: false,
+        notifiedMilestones: {}
+      };
+
+      saveState();
+      renderAll();
+      if (notify) showToast('Sample glow journey loaded! Today is Cycle Day 8 ✨');
+    }
+
+    function confirmClearAllData() {
+      const el = document.getElementById('confirm-backdrop');
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const el = document.getElementById('confirm-backdrop');
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function executeClearAllData() {
+      appState = {
+        periods: [],
+        cycleRules: createDefaultRules(),
+        activeFast: null,
+        lastFastEndTime: null,
+        fastHistory: [],
+        notificationsEnabled: false,
+        notifiedMilestones: {}
+      };
+      saveState();
+      closeConfirmModal();
+      renderAll();
+      showToast('Fresh start! All personal data cleared 🌸');
+    }
+
+    /**
+     * 5. CYCLE CALCULATIONS & PHASE LOVE NOTES
+     */
+    function getCycleDayForDate(targetDate = new Date()) {
+      if (!appState.periods || appState.periods.length === 0) {
+        return 1;
+      }
+
+      const sorted = [...appState.periods].sort((a, b) => b.startDate.localeCompare(a.startDate));
+      const targetDayMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+
+      let applicablePeriod = sorted.find(p => {
+        const [y, m, d] = p.startDate.split('-').map(Number);
+        const pDate = new Date(y, m - 1, d);
+        return pDate <= targetDayMidnight;
+      });
+
+      if (!applicablePeriod) {
+        applicablePeriod = sorted[sorted.length - 1];
+      }
+
+      const [y, m, d] = applicablePeriod.startDate.split('-').map(Number);
+      const startMidnight = new Date(y, m - 1, d);
+      const diffMs = targetDayMidnight - startMidnight;
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      return Math.max(1, diffDays + 1);
+    }
+
+    function getPhaseInfo(cycleDay) {
+      if (cycleDay <= 5) {
+        return {
+          name: 'Menstrual 🌸',
+          badgeClass: 'bg-berry-soft text-berry',
+          tip: 'Cozy rest & renewal phase 💕 Your body is working hard—keep fasts gentle, stay extra warm, and nourish yourself with iron-rich comfort foods.'
+        };
+      } else if (cycleDay <= 11) {
+        return {
+          name: 'Follicular ✨',
+          badgeClass: 'bg-pink-100 text-pink-700',
+          tip: 'Inner spring & rising glow! Estrogen is climbing and energy feels lighter—your body handles longer fasting windows with ease right now 🌷'
+        };
+      } else if (cycleDay <= 15) {
+        return {
+          name: 'Ovulatory 🦋',
+          badgeClass: 'bg-champagne-soft text-amber-800',
+          tip: 'Radiant peak energy! Give your body a little extra nourishment and antioxidant-rich meals so your hormones stay balanced and happy ✨'
+        };
+      } else {
+        return {
+          name: 'Luteal 🌙',
+          badgeClass: 'bg-mauve-muted text-mauve',
+          tip: 'Soft, grounding slowdown phase 🧸 Progesterone loves steady nourishment—be extra kind to yourself and ease up on long fasts as your period nears.'
+        };
+      }
+    }
+
+    function getTargetHoursForDay(cycleDay) {
+      if (appState.cycleRules && appState.cycleRules[cycleDay] !== undefined) {
+        return Number(appState.cycleRules[cycleDay]);
+      }
+      return 13;
+    }
+
+    /**
+     * Calculates the exact start time needed to finish fasting at 12:00 PM (noon)
+     * given a target fasting duration in hours.
+     */
+    function getNoonStartPlan(targetHours) {
+      const hrs = Number(targetHours) || 0;
+      if (hrs <= 0) {
+        return {
+          shortTime: 'No fast',
+          sentence: 'No fasting needed today — enjoy nourishing your body 💕',
+          targetStartDate: null
+        };
+      }
+
+      // Reference: 12:00 PM (noon) on the eating day
+      const now = new Date();
+      const noonRef = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0, 0);
+      const startRef = new Date(noonRef.getTime() - hrs * 3600 * 1000);
+
+      const timeStr = startRef.toLocaleTimeString(undefined, {
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+
+      let dayTiming = 'tonight';
+      let sentence = '';
+
+      if (hrs < 12) {
+        dayTiming = 'tomorrow morning';
+        sentence = `To eat at 12:00 PM tomorrow, start fasting at ${timeStr} tomorrow morning ✨`;
+      } else if (hrs < 24) {
+        dayTiming = 'tonight';
+        sentence = `To eat at 12:00 PM tomorrow, start fasting by ${timeStr} tonight ✨`;
+      } else if (hrs === 24) {
+        dayTiming = 'today at 12:00 PM';
+        sentence = `For a 24h fast ending at 12:00 PM tomorrow, start at ${timeStr} today ✨`;
+      } else {
+        const daysBack = Math.floor((hrs - 12) / 24) + 1;
+        dayTiming = daysBack === 1 ? 'yesterday' : `${daysBack} days prior`;
+        sentence = `To eat at 12:00 PM, start fasting at ${timeStr} (${dayTiming}) ✨`;
+      }
+
+      // Compute the concrete upcoming start timestamp for calendar alerts
+      const todayNoon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0, 0);
+      let upcomingNoon = todayNoon;
+      let candidateStart = new Date(upcomingNoon.getTime() - hrs * 3600 * 1000);
+      if (candidateStart.getTime() < now.getTime() - 2 * 3600 * 1000) {
+        upcomingNoon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12, 0, 0, 0);
+        candidateStart = new Date(upcomingNoon.getTime() - hrs * 3600 * 1000);
+      }
+
+      return {
+        shortTime: timeStr,
+        sentence,
+        targetStartDate: candidateStart,
+        targetNoonDate: upcomingNoon
+      };
+    }
+
+    function downloadNoonStartICS() {
+      const now = new Date();
+      const cycleDay = getCycleDayForDate(now);
+      const targetHours = getTargetHoursForDay(cycleDay);
+      const plan = getNoonStartPlan(targetHours);
+
+      if (!plan.targetStartDate) {
+        showToast('No fasting scheduled today — enjoy your day 💕');
+        return;
+      }
+
+      const eventStart = new Date(Math.max(now.getTime() + 60000, plan.targetStartDate.getTime() - 3600 * 1000));
+      const eventEnd = new Date(eventStart.getTime() + 15 * 60000);
+      const formatICSDate = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const summary = `CycleFast 🌸 1 Hr Until ${plan.shortTime} Fast (Eat at 12:00 PM)`;
+      const description = `Wrap up dinner with love! Start your ${targetHours}h fast by ${plan.shortTime} so you can break your fast at 12:00 PM tomorrow ✨`;
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CycleFast//12PM Break-Fast Planner//EN',
+        'BEGIN:VEVENT',
+        `UID:cyclefast-noon-${Date.now()}@cyclefast.app`,
+        `DTSTAMP:${formatICSDate(now)}`,
+        `DTSTART:${formatICSDate(eventStart)}`,
+        `DTEND:${formatICSDate(eventEnd)}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${description}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${summary}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cyclefast-12pm-plan-reminder.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`1-hr warning before ${plan.shortTime} saved to calendar! 💕`);
+    }
+
+    function calculateAverageCycleLength() {
+      if (appState.periods.length < 2) return 28;
+      const sorted = [...appState.periods].sort((a, b) => a.startDate.localeCompare(b.startDate));
+      let totalDiff = 0;
+      let count = 0;
+      for (let i = 1; i < sorted.length; i++) {
+        const d1 = new Date(sorted[i - 1].startDate);
+        const d2 = new Date(sorted[i].startDate);
+        const days = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+        if (days >= 18 && days <= 50) {
+          totalDiff += days;
+          count++;
+        }
+      }
+      return count > 0 ? Math.round(totalDiff / count) : 28;
+    }
+
+    /**
+     * 6. FASTING TIMER & MILESTONE ACTIONS
+     */
+    function handlePrimaryFastAction() {
+      const now = new Date();
+      const currentCycleDay = getCycleDayForDate(now);
+      const todayTargetHours = getTargetHoursForDay(currentCycleDay);
+
+      if (appState.activeFast) {
+        // END FAST
+        const start = new Date(appState.activeFast.startTime);
+        const actualHours = Math.max(0.01, (now - start) / (1000 * 60 * 60));
+
+        const logEntry = {
+          id: 'fast-' + Date.now(),
+          startTime: appState.activeFast.startTime,
+          endTime: now.toISOString(),
+          targetHours: appState.activeFast.targetHours,
+          actualHours: Number(actualHours.toFixed(2)),
+          cycleDay: appState.activeFast.cycleDay || currentCycleDay
+        };
+
+        appState.fastHistory.unshift(logEntry);
+        appState.lastFastEndTime = now.toISOString();
+        appState.activeFast = null;
+        saveState();
+        renderAll();
+
+        const metGoal = actualHours >= logEntry.targetHours;
+        showToast(
+          metGoal
+            ? `So proud of you, queen! (${formatHoursMinutes(actualHours)}) — Goal met ✨🍓`
+            : `Fast ended & logged (${formatHoursMinutes(actualHours)}). Enjoy nourishing yourself 💕`
+        );
+      } else {
+        // START FAST
+        appState.activeFast = {
+          startTime: now.toISOString(),
+          targetHours: todayTargetHours,
+          cycleDay: currentCycleDay
+        };
+        saveState();
+        renderAll();
+        showToast(`You’ve got this! ${todayTargetHours}h fast started for Cycle Day ${currentCycleDay} 🌸`);
+      }
+    }
+
+    function startLiveTicker() {
+      if (timerInterval) clearInterval(timerInterval);
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        updateTimerUI();
+        checkAndFireScheduledNotifications();
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const now = new Date();
+      const currentCycleDay = getCycleDayForDate(now);
+      const todayTargetHours = getTargetHoursForDay(currentCycleDay);
+      const ring = document.getElementById('timer-progress-ring');
+
+      const statusBadge = document.getElementById('timer-status-badge');
+      const statusDot = document.getElementById('timer-status-dot');
+      const statusText = document.getElementById('timer-status-text');
+      const primaryLabel = document.getElementById('timer-primary-label');
+      const mainClock = document.getElementById('timer-main-clock');
+      const subInfo = document.getElementById('timer-sub-info');
+      const percentPill = document.getElementById('timer-percent-pill');
+      const milestoneText = document.getElementById('timer-milestone-text');
+      const metaLeftLabel = document.getElementById('meta-left-label');
+      const metaLeftValue = document.getElementById('meta-left-value');
+      const metaRightLabel = document.getElementById('meta-right-label');
+      const metaRightValue = document.getElementById('meta-right-value');
+      const primaryBtn = document.getElementById('primary-fast-btn');
+      const primaryBtnText = document.getElementById('primary-fast-btn-text');
+      const adjustLinkText = document.getElementById('adjust-time-link-text');
+      const notifNextText = document.getElementById('notif-next-alert-text');
+      const icsBtnLabel = document.getElementById('ics-btn-label');
+
+      if (appState.activeFast) {
+        // STATE A: CURRENTLY FASTING
+        const start = new Date(appState.activeFast.startTime);
+        const targetHours = appState.activeFast.targetHours;
+        const targetMs = targetHours * 3600 * 1000;
+        const end = new Date(start.getTime() + targetMs);
+
+        const elapsedMs = Math.max(0, now - start);
+        const remainingMs = end - now;
+        const rawRatio = elapsedMs / targetMs;
+        const progress = Math.min(1, rawRatio);
+
+        // Ring styling
+        ring.setAttribute('stroke', progress >= 1 ? 'url(#eatGradient)' : 'url(#fastGradient)');
+        ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-berry-soft text-berry mb-2';
+        statusDot.className = 'w-2 h-2 rounded-full bg-berry animate-pulse';
+        statusText.textContent = progress >= 1 ? 'Goal Reached • Glowing ✨' : 'Fasting Window Active 🌸';
+
+        primaryLabel.textContent = 'Elapsed Fasting Time';
+        mainClock.textContent = formatDurationHMS(elapsedMs);
+
+        if (remainingMs > 0) {
+          subInfo.textContent = `${formatHoursMinutes(remainingMs / 3600000)} remaining`;
+        } else {
+          subInfo.textContent = `+${formatHoursMinutes(Math.abs(remainingMs) / 3600000)} bonus glow time`;
+        }
+
+        const pct = Math.round(rawRatio * 100);
+        percentPill.textContent = `${pct}% of ${targetHours}h goal`;
+
+        // Dynamic supportive milestone message
+        if (pct < 25) {
+          milestoneText.textContent = 'Just getting started—grab some cozy herbal tea! 🍵';
+        } else if (pct < 50) {
+          milestoneText.textContent = 'Doing so well! Keep sipping water & stay radiant 💧✨';
+        } else if (pct < 80) {
+          milestoneText.textContent = 'Past halfway, queen! Your body is thriving right now 💕';
+        } else if (pct < 100) {
+          milestoneText.textContent = 'Final stretch! You’ve totally got this, gorgeous ✨🌷';
+        } else {
+          milestoneText.textContent = 'Goal reached! Celebrate nourishing yourself whenever ready 🍓🥂';
+        }
+
+        metaLeftLabel.textContent = 'Started Fast';
+        metaLeftValue.textContent = formatShortDateTime(start);
+        metaRightLabel.textContent = 'Target End';
+        metaRightValue.textContent = formatShortDateTime(end);
+
+        primaryBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-gradient-to-r from-berry to-[#E06D88] hover:opacity-95 active:scale-[0.99] transition shadow-glow flex items-center justify-center gap-2 text-base';
+        primaryBtnText.textContent = 'End Fast & Nourish 🍓';
+        adjustLinkText.textContent = 'Forgot to tap? Adjust fast start time';
+
+        // 1-Hour Alert Info
+        const oneHrBeforeEnd = new Date(end.getTime() - 3600 * 1000);
+        if (oneHrBeforeEnd > now) {
+          notifNextText.textContent = `Next 1-hr love note: ${formatShortDateTime(oneHrBeforeEnd)} (1 hr before eating window opens).`;
+        } else if (end > now) {
+          notifNextText.textContent = `Less than 1 hour left! Your fast finishes at ${formatShortDateTime(end)} ✨`;
+        } else {
+          notifNextText.textContent = `Target reached! Break your fast with something delicious & nourishing 🍓`;
+        }
+        icsBtnLabel.textContent = 'Save 1-Hr Before Fast Ends (.ics) ✨';
+
+      } else {
+        // STATE B: EATING WINDOW (NOT FASTING)
+        const eatingWindowHours = Math.max(1, 24 - todayTargetHours);
+        const eatingTargetMs = eatingWindowHours * 3600 * 1000;
+
+        let lastEnd = appState.lastFastEndTime ? new Date(appState.lastFastEndTime) : null;
+        let elapsedEatMs = lastEnd ? Math.max(0, now - lastEnd) : 0;
+        let nextFastStart = lastEnd ? new Date(lastEnd.getTime() + eatingTargetMs) : new Date(now.getTime() + eatingTargetMs);
+        let progress = lastEnd ? Math.min(1, elapsedEatMs / eatingTargetMs) : 0.25;
+
+        ring.setAttribute('stroke', 'url(#eatGradient)');
+        ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+
+        statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-champagne-soft text-mauve mb-2';
+        statusDot.className = 'w-2 h-2 rounded-full bg-champagne';
+        statusText.textContent = 'Nourishment & Glow Window 🍓';
+
+        if (lastEnd) {
+          primaryLabel.textContent = 'Time Since Last Fast';
+          mainClock.textContent = formatDurationHMS(elapsedEatMs);
+          const remEatMs = nextFastStart - now;
+          subInfo.textContent = remEatMs > 0
+            ? `${formatHoursMinutes(remEatMs / 3600000)} left in ${eatingWindowHours}h nourish window`
+            : 'Ready whenever you are for your next fast ✨';
+        } else {
+          primaryLabel.textContent = 'Ready to Begin';
+          mainClock.textContent = `${todayTargetHours}h Fast`;
+          subInfo.textContent = `Tap below after your final meal 💕`;
+        }
+
+        percentPill.textContent = `${eatingWindowHours}h Nourish / ${todayTargetHours}h Fast`;
+        milestoneText.textContent = 'Enjoy balanced, joyful meals that love your hormones back 🥗💗';
+
+        metaLeftLabel.textContent = 'Last Fast Ended';
+        metaLeftValue.textContent = lastEnd ? formatShortDateTime(lastEnd) : 'Not logged yet';
+        metaRightLabel.textContent = 'Next Fast Target';
+        metaRightValue.textContent = formatShortDateTime(nextFastStart);
+
+        primaryBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-gradient-to-r from-mauve to-berry hover:opacity-95 active:scale-[0.99] transition shadow-glow flex items-center justify-center gap-2 text-base';
+        primaryBtnText.textContent = `Start ${todayTargetHours}h Fast ✨`;
+        adjustLinkText.textContent = 'Already started fasting? Log custom start time';
+
+        // 1-Hour Alert Info
+        const oneHrBeforeNextFast = new Date(nextFastStart.getTime() - 3600 * 1000);
+        notifNextText.textContent = `Next 1-hr love note: ${formatShortDateTime(oneHrBeforeNextFast)} (1 hr before next fast begins).`;
+        icsBtnLabel.textContent = 'Save 1-Hr Before Fast Starts (.ics) ✨';
+      }
+    }
+
+    /**
+     * 7. NOTIFICATIONS & DOWNLOADABLE .ICS CALENDAR ALERTS
+     */
+    async function toggleBrowserNotifications() {
+      if (!('Notification' in window)) {
+        showToast('Browser alerts not supported here — use the .ics Calendar button below 💕');
+        return;
+      }
+
+      if (!appState.notificationsEnabled) {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          appState.notificationsEnabled = true;
+          saveState();
+          renderNotificationToggle();
+          showToast('1-hour gentle alerts enabled! ✨🔔');
+          new Notification('CycleFast ✨ Alerts Active', {
+            body: 'We’ll send you a gentle reminder 1 hour before your fast ends or begins 💕'
+          });
+        } else {
+          showToast('Permission blocked—use the 1-Hr Lock Screen Alert (.ics) button below!');
+        }
+      } else {
+        appState.notificationsEnabled = false;
+        saveState();
+        renderNotificationToggle();
+        showToast('Browser alerts paused.');
+      }
+    }
+
+    function renderNotificationToggle() {
+      const btn = document.getElementById('notif-toggle-btn');
+      const knob = document.getElementById('notif-toggle-knob');
+      if (appState.notificationsEnabled) {
+        btn.classList.remove('bg-sand');
+        btn.classList.add('bg-berry');
+        btn.setAttribute('aria-checked', 'true');
+        knob.classList.remove('translate-x-0');
+        knob.classList.add('translate-x-5');
+      } else {
+        btn.classList.add('bg-sand');
+        btn.classList.remove('bg-berry');
+        btn.setAttribute('aria-checked', 'false');
+        knob.classList.add('translate-x-0');
+        knob.classList.remove('translate-x-5');
+      }
+    }
+
+    function checkAndFireScheduledNotifications() {
+      if (!appState.notificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') {
+        return;
+      }
+
+      const now = Date.now();
+      const oneHourMs = 3600 * 1000;
+
+      if (appState.activeFast) {
+        const endMs = new Date(appState.activeFast.startTime).getTime() + appState.activeFast.targetHours * oneHourMs;
+        const alertWindowStart = endMs - oneHourMs;
+        const key = 'end-' + appState.activeFast.startTime;
+
+        if (now >= alertWindowStart && now < endMs && !appState.notifiedMilestones[key]) {
+          appState.notifiedMilestones[key] = true;
+          saveState();
+          new Notification('CycleFast ✨ 1 Hour Left, Gorgeous!', {
+            body: `Your ${appState.activeFast.targetHours}h fast finishes in 1 hour (${formatShortDateTime(new Date(endMs))}) 🍓`
+          });
+        }
+      } else if (appState.lastFastEndTime) {
+        const cycleDay = getCycleDayForDate(new Date());
+        const targetHours = getTargetHoursForDay(cycleDay);
+        const eatingHours = Math.max(1, 24 - targetHours);
+        const nextStartMs = new Date(appState.lastFastEndTime).getTime() + eatingHours * oneHourMs;
+        const alertWindowStart = nextStartMs - oneHourMs;
+        const key = 'start-' + appState.lastFastEndTime;
+
+        if (now >= alertWindowStart && now < nextStartMs && !appState.notifiedMilestones[key]) {
+          appState.notifiedMilestones[key] = true;
+          saveState();
+          new Notification('CycleFast 🌸 1 Hour Until Fasting Begins', {
+            body: `Enjoy your last nourishing bite—your Cycle Day ${cycleDay} (${targetHours}h) fast starts in 1 hour ✨`
+          });
+        }
+      }
+    }
+
+    function downloadNextMilestoneICS() {
+      const now = new Date();
+      let eventStart;
+      let summary;
+      let description;
+
+      if (appState.activeFast) {
+        const fastEnd = new Date(new Date(appState.activeFast.startTime).getTime() + appState.activeFast.targetHours * 3600 * 1000);
+        eventStart = new Date(Math.max(now.getTime() + 5 * 60000, fastEnd.getTime() - 3600 * 1000));
+        summary = `CycleFast ✨ 1 Hr Until Eating Window (${appState.activeFast.targetHours}h Fast)`;
+        description = `Almost there, gorgeous! Your ${appState.activeFast.targetHours}-hour cycle-synced fast finishes at ${formatShortDateTime(fastEnd)}.`;
+      } else {
+        const cycleDay = getCycleDayForDate(now);
+        const targetHours = getTargetHoursForDay(cycleDay);
+        const eatingHours = Math.max(1, 24 - targetHours);
+        const base = appState.lastFastEndTime ? new Date(appState.lastFastEndTime) : now;
+        const nextFastStart = new Date(base.getTime() + eatingHours * 3600 * 1000);
+        eventStart = new Date(Math.max(now.getTime() + 5 * 60000, nextFastStart.getTime() - 3600 * 1000));
+        summary = `CycleFast 🌸 1 Hr Until Fast Begins (Day ${cycleDay} • ${targetHours}h)`;
+        description = `Wrap up your final meal with love! Your Day ${cycleDay} fast (${targetHours} hours) starts at ${formatShortDateTime(nextFastStart)}.`;
+      }
+
+      const eventEnd = new Date(eventStart.getTime() + 15 * 60000);
+      const formatICSDate = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CycleFast//Cycle-Synced Fasting Tracker//EN',
+        'BEGIN:VEVENT',
+        `UID:cyclefast-${Date.now()}@cyclefast.app`,
+        `DTSTAMP:${formatICSDate(now)}`,
+        `DTSTART:${formatICSDate(eventStart)}`,
+        `DTEND:${formatICSDate(eventEnd)}`,
+        `SUMMARY:${summary}`,
+        `DESCRIPTION:${description}`,
+        'BEGIN:VALARM',
+        'TRIGGER:PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${summary}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'cyclefast-1hr-reminder.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Calendar reminder (.ics) saved! Open it to add to your phone calendar 💕');
+    }
+
+    /**
+     * 8. PERIOD LOGGING & CUSTOM CYCLE RULES
+     */
+    function handleLogPeriod(e) {
+      e.preventDefault();
+      const startInput = document.getElementById('period-start-input').value;
+      const endInput = document.getElementById('period-end-input').value;
+
+      if (!startInput) return;
+      if (endInput && endInput < startInput) {
+        showToast('Period end date cannot be before start date.');
+        return;
+      }
+
+      appState.periods.unshift({
+        id: 'period-' + Date.now(),
+        startDate: startInput,
+        endDate: endInput || ''
+      });
+
+      const uniqueMap = new Map();
+      appState.periods.forEach(p => {
+        if (!uniqueMap.has(p.startDate)) uniqueMap.set(p.startDate, p);
+      });
+      appState.periods = Array.from(uniqueMap.values()).sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+      if (appState.activeFast) {
+        const newDay = getCycleDayForDate(new Date());
+        appState.activeFast.cycleDay = newDay;
+        appState.activeFast.targetHours = getTargetHoursForDay(newDay);
+      }
+
+      saveState();
+      renderAll();
+      showToast('Period dates saved & cycle rhythm updated 🌸');
+    }
+
+    function deletePeriodEntry(id) {
+      appState.periods = appState.periods.filter(p => p.id !== id);
+      saveState();
+      renderAll();
+      showToast('Period entry removed.');
+    }
+
+    function applyBulkSchedule() {
+      const from = Math.max(1, Math.min(32, parseInt(document.getElementById('bulk-from').value, 10) || 1));
+      const to = Math.max(from, Math.min(32, parseInt(document.getElementById('bulk-to').value, 10) || 32));
+      const hours = Math.max(0, Math.min(24, parseFloat(document.getElementById('bulk-hours').value) || 0));
+
+      for (let d = from; d <= to; d++) {
+        appState.cycleRules[d] = hours;
+      }
+      renderCycleRulesTable();
+      showToast(`Applied ${hours}h fast to Days ${from}–${to}. Tap Save My Schedule ✨`);
+    }
+
+    function saveCycleRules() {
+      const inputs = document.querySelectorAll('.cycle-rule-input');
+      inputs.forEach(input => {
+        const day = parseInt(input.dataset.day, 10);
+        const val = parseFloat(input.value);
+        appState.cycleRules[day] = isNaN(val) ? 13 : Math.max(0, Math.min(24, val));
+      });
+
+      if (appState.activeFast) {
+        const currentDay = getCycleDayForDate(new Date());
+        appState.activeFast.targetHours = getTargetHoursForDay(currentDay);
+      }
+
+      saveState();
+      renderAll();
+      showToast('Your custom cycle schedule is saved 💕');
+    }
+
+    function restoreDefaultSchedule() {
+      appState.cycleRules = createDefaultRules();
+      saveState();
+      renderAll();
+      showToast('Restored default cycle-synced schedule 🌸');
+    }
+
+    /**
+     * 9. MODALS: MANUAL TIMESTAMP ADJUSTMENTS & HISTORY EDITING
+     */
+    function openTimeAdjustModal() {
+      const modal = document.getElementById('modal-backdrop');
+      const modeInput = document.getElementById('modal-mode');
+      const title = document.getElementById('modal-title');
+      const startInput = document.getElementById('modal-start-dt');
+      const endGroup = document.getElementById('modal-end-group');
+      const targetGroup = document.getElementById('modal-target-group');
+
+      endGroup.classList.add('hidden');
+      targetGroup.classList.add('hidden');
+
+      if (appState.activeFast) {
+        modeInput.value = 'adjust-active';
+        title.textContent = 'Edit Active Fast Start Time ✨';
+        startInput.value = toLocalDateTimeInputString(new Date(appState.activeFast.startTime));
+      } else {
+        modeInput.value = 'start-retroactive';
+        title.textContent = 'Start Fast With Custom Time 🌸';
+        startInput.value = toLocalDateTimeInputString(new Date(Date.now() - 3600 * 1000));
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openManualPastFastModal(editId = null) {
+      const modal = document.getElementById('modal-backdrop');
+      const modeInput = document.getElementById('modal-mode');
+      const editIdInput = document.getElementById('modal-edit-id');
+      const title = document.getElementById('modal-title');
+      const startInput = document.getElementById('modal-start-dt');
+      const endGroup = document.getElementById('modal-end-group');
+      const endInput = document.getElementById('modal-end-dt');
+      const targetGroup = document.getElementById('modal-target-group');
+      const targetInput = document.getElementById('modal-target-hrs');
+
+      endGroup.classList.remove('hidden');
+      targetGroup.classList.remove('hidden');
+
+      if (editId) {
+        const entry = appState.fastHistory.find(f => f.id === editId);
+        if (!entry) return;
+        modeInput.value = 'edit-history';
+        editIdInput.value = editId;
+        title.textContent = 'Edit Logged Fast 💕';
+        startInput.value = toLocalDateTimeInputString(new Date(entry.startTime));
+        endInput.value = toLocalDateTimeInputString(new Date(entry.endTime));
+        targetInput.value = entry.targetHours;
+      } else {
+        modeInput.value = 'add-history';
+        editIdInput.value = '';
+        title.textContent = 'Log Completed Fast ✨';
+        const now = new Date();
+        const sixteenHrsAgo = new Date(now.getTime() - 16 * 3600 * 1000);
+        startInput.value = toLocalDateTimeInputString(sixteenHrsAgo);
+        endInput.value = toLocalDateTimeInputString(now);
+        targetInput.value = getTargetHoursForDay(getCycleDayForDate(now));
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modal-backdrop');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleModalSubmit(e) {
+      e.preventDefault();
+      const mode = document.getElementById('modal-mode').value;
+      const startVal = document.getElementById('modal-start-dt').value;
+      const endVal = document.getElementById('modal-end-dt').value;
+      const targetVal = parseFloat(document.getElementById('modal-target-hrs').value) || 16;
+
+      if (!startVal) return;
+      const startDate = new Date(startVal);
+
+      if (mode === 'adjust-active' && appState.activeFast) {
+        if (startDate > new Date()) {
+          showToast('Start time cannot be in the future.');
+          return;
+        }
+        appState.activeFast.startTime = startDate.toISOString();
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Active fast start time updated ✨');
+      } else if (mode === 'start-retroactive') {
+        if (startDate > new Date()) {
+          showToast('Start time cannot be in the future.');
+          return;
+        }
+        const day = getCycleDayForDate(startDate);
+        appState.activeFast = {
+          startTime: startDate.toISOString(),
+          targetHours: getTargetHoursForDay(day),
+          cycleDay: day
+        };
+        saveState();
+        closeModal();
+        renderAll();
+        showToast('Retroactive fast started 🌸');
+      } else if (mode === 'add-history' || mode === 'edit-history') {
+        if (!endVal) {
+          showToast('Please select an end date & time.');
+          return;
+        }
+        const endDate = new Date(endVal);
+        if (endDate <= startDate) {
+          showToast('End time must be after start time.');
+          return;
+        }
+        const actualHours = Number(((endDate - startDate) / 3600000).toFixed(2));
+        const day = getCycleDayForDate(startDate);
+
+        if (mode === 'edit-history') {
+          const editId = document.getElementById('modal-edit-id').value;
+          const idx = appState.fastHistory.findIndex(f => f.id === editId);
+          if (idx !== -1) {
+            appState.fastHistory[idx] = {
+              ...appState.fastHistory[idx],
+              startTime: startDate.toISOString(),
+              endTime: endDate.toISOString(),
+              targetHours: targetVal,
+              actualHours,
+              cycleDay: day
+            };
+          }
+          showToast('Fast log updated 💕');
+        } else {
+          appState.fastHistory.unshift({
+            id: 'fast-' + Date.now(),
+            startTime: startDate.toISOString(),
+            endTime: endDate.toISOString(),
+            targetHours: targetVal,
+            actualHours,
+            cycleDay: day
+          });
+          showToast('Completed fast added to your journey ✨');
+        }
+
+        appState.fastHistory.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        saveState();
+        closeModal();
+        renderAll();
+      }
+    }
+
+    function deleteHistoryEntry(id) {
+      appState.fastHistory = appState.fastHistory.filter(f => f.id !== id);
+      saveState();
+      renderAll();
+      showToast('Entry removed.');
+    }
+
+    /**
+     * 10. UI RENDERING FUNCTIONS
+     */
+    function renderAll() {
+      const now = new Date();
+      const cycleDay = getCycleDayForDate(now);
+      const phase = getPhaseInfo(cycleDay);
+      const targetHours = getTargetHoursForDay(cycleDay);
+      const eatingHours = Math.max(0, 24 - targetHours);
+
+      // Header Updates
+      document.getElementById('header-date-label').textContent = now.toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'short',
+        day: 'numeric'
+      });
+      document.getElementById('header-cycle-day').textContent = `Day ${cycleDay}`;
+      const headerPhaseEl = document.getElementById('header-cycle-phase');
+      headerPhaseEl.textContent = phase.name;
+      headerPhaseEl.className = `text-xs font-bold px-2.5 py-0.5 rounded-full ${phase.badgeClass}`;
+
+      // Today Prescription Card & 12:00 PM Break-Fast Planner
+      document.getElementById('today-target-headline').textContent = `${targetHours}h Fast / ${eatingHours}h Nourish`;
+      document.getElementById('today-phase-tip').textContent = phase.tip;
+
+      const noonPlan = getNoonStartPlan(targetHours);
+      document.getElementById('noon-planner-text').textContent = noonPlan.sentence;
+      const noonBtn = document.getElementById('noon-planner-btn');
+      if (noonBtn) {
+        noonBtn.classList.toggle('hidden', !noonPlan.targetStartDate);
+      }
+
+      // Timer & Notification Toggle
+      updateTimerUI();
+      renderNotificationToggle();
+
+      // Cycle & Rules Tab
+      renderPeriodHistory();
+      renderCycleRulesTable();
+
+      // History Tab
+      renderFastHistory();
+    }
+
+    function renderPeriodHistory() {
+      document.getElementById('avg-cycle-length').textContent = `${calculateAverageCycleLength()} Days`;
+      const container = document.getElementById('period-history-list');
+
+      const startInput = document.getElementById('period-start-input');
+      if (!startInput.value) {
+        startInput.value = toLocalDateInputString(new Date());
+      }
+
+      if (appState.periods.length === 0) {
+        container.innerHTML = `<p class="text-xs text-muted italic py-2">No periods logged yet. Add your last period start date above to sync your cycle 🌸</p>`;
+        return;
+      }
+
+      container.innerHTML = appState.periods.map((p, index) => {
+        const startStr = formatPrettyDate(p.startDate);
+        const endStr = p.endDate ? ` → ${formatPrettyDate(p.endDate)}` : ' (Start logged)';
+        return `
+          <div class="flex items-center justify-between bg-cream px-3.5 py-2.5 rounded-2xl border border-blush/70">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-ink">${startStr}${endStr}</span>
+                ${index === 0 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-berry text-white">Current</span>' : ''}
+              </div>
+            </div>
+            <button onclick="deletePeriodEntry('${p.id}')" class="text-xs text-muted hover:text-berry px-2 py-1 font-bold" title="Delete">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCycleRulesTable() {
+      const currentDay = getCycleDayForDate(new Date());
+      const container = document.getElementById('cycle-rules-list');
+      let html = '';
+
+      for (let day = 1; day <= 32; day++) {
+        const phase = getPhaseInfo(day);
+        const hrs = getTargetHoursForDay(day);
+        const isToday = day === currentDay;
+        const plan = getNoonStartPlan(hrs);
+        const startHint = hrs > 0 ? `start ${plan.shortTime}` : 'rest day';
+
+        html += `
+          <div class="grid grid-cols-12 items-center px-3 py-2.5 ${isToday ? 'bg-berry-soft/70' : 'bg-white'}">
+            <div class="col-span-3 flex items-center gap-1">
+              <span class="text-xs font-bold ${isToday ? 'text-berry' : 'text-ink'}">Day ${day}</span>
+              ${isToday ? '<span class="text-[10px]" title="Today">🌸</span>' : ''}
+            </div>
+            <div class="col-span-4">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${phase.badgeClass}">${phase.name}</span>
+            </div>
+            <div class="col-span-5 flex flex-col items-end gap-0.5">
+              <div class="flex items-center gap-1">
+                <input
+                  type="number"
+                  min="0"
+                  max="24"
+                  step="0.5"
+                  data-day="${day}"
+                  value="${hrs}"
+                  oninput="updateRowStartHint(this)"
+                  class="cycle-rule-input w-14 px-1.5 py-1 rounded-xl bg-cream border border-blush text-right text-xs font-bold text-mauve focus:outline-none focus:border-berry"
+                />
+                <span class="text-xs text-muted font-bold">h</span>
+              </div>
+              <span class="row-start-hint text-[10px] font-semibold text-berry">${startHint}</span>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = html;
+    }
+
+    function updateRowStartHint(inputEl) {
+      const val = parseFloat(inputEl.value);
+      const hrs = isNaN(val) ? 0 : Math.max(0, Math.min(72, val));
+      const plan = getNoonStartPlan(hrs);
+      const hintEl = inputEl.closest('.col-span-5').querySelector('.row-start-hint');
+      if (hintEl) {
+        hintEl.textContent = hrs > 0 ? `start ${plan.shortTime}` : 'rest day';
+      }
+    }
+
+    function renderFastHistory() {
+      const list = document.getElementById('fast-history-list');
+      const totalEl = document.getElementById('stat-total-fasts');
+      const goalsEl = document.getElementById('stat-goals-met');
+      const avgEl = document.getElementById('stat-avg-hours');
+
+      const total = appState.fastHistory.length;
+      totalEl.textContent = total;
+
+      if (total === 0) {
+        goalsEl.textContent = '0%';
+        avgEl.textContent = '0h';
+        list.innerHTML = `
+          <div class="text-center py-8 px-4 bg-blush-light/60 rounded-2xl border border-blush">
+            <p class="text-sm font-bold text-mauve">Your glow journey starts here 🌸</p>
+            <p class="text-xs text-muted font-medium mt-1">Once you complete a fast on the Today tab, your milestones and cycle stats will bloom here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const metCount = appState.fastHistory.filter(f => f.actualHours >= f.targetHours).length;
+      const sumHours = appState.fastHistory.reduce((acc, f) => acc + f.actualHours, 0);
+
+      goalsEl.textContent = `${Math.round((metCount / total) * 100)}%`;
+      avgEl.textContent = `${(sumHours / total).toFixed(1)}h`;
+
+      list.innerHTML = appState.fastHistory.map(f => {
+        const met = f.actualHours >= f.targetHours;
+        const phase = getPhaseInfo(f.cycleDay || 1);
+        const endDateObj = new Date(f.endTime);
+        const dateLabel = endDateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+        return `
+          <div class="bg-cream rounded-2xl p-3.5 border border-blush/80 flex items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-ink">${dateLabel}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${phase.badgeClass}">
+                  Day ${f.cycleDay || 1} • ${phase.name}
+                </span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-bold text-mauve">${formatHoursMinutes(f.actualHours)}</span>
+                <span class="text-muted font-medium">/ ${f.targetHours}h target</span>
+                ${met
+                  ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-berry bg-berry-soft px-2 py-0.5 rounded-full">✨ Goal Met</span>'
+                  : '<span class="inline-flex items-center text-[11px] font-semibold text-muted bg-sand px-2 py-0.5 rounded-full">Gentle Fast</span>'
+                }
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1">
+              <button
+                onclick="openManualPastFastModal('${f.id}')"
+                class="p-2 rounded-xl text-muted hover:text-berry hover:bg-white transition"
+                title="Edit entry"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                </svg>
+              </button>
+              <button
+                onclick="deleteHistoryEntry('${f.id}')"
+                class="p-2 rounded-xl text-muted hover:text-berry hover:bg-white transition"
+                title="Delete entry"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 11. NAVIGATION & FORMATTING HELPERS
+     */
+    function switchTab(tabName) {
+      const tabs = ['today', 'cycle', 'history'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-btn-${t}`);
+        if (t === tabName) {
+          sec.classList.remove('hidden');
+          btn.classList.add('text-berry', 'font-bold', 'bg-berry-soft');
+          btn.classList.remove('text-muted', 'font-semibold');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('text-berry', 'font-bold', 'bg-berry-soft');
+          btn.classList.add('text-muted', 'font-semibold');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = msg;
+      container.classList.remove('opacity-0', '-translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.add('opacity-0', '-translate-y-2');
+        container.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function formatDurationHMS(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const hrs = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatHoursMinutes(decimalHours) {
+      const totalMins = Math.round(decimalHours * 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${h}h ${String(m).padStart(2, '0')}m`;
+    }
+
+    function formatShortDateTime(dateObj) {
+      return dateObj.toLocaleString(undefined, {
+        weekday: 'short',
+        hour: 'numeric',
+        minute: '2-digit'
+      });
+    }
+
+    function formatPrettyDate(yyyyMmDd) {
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    function toLocalDateInputString(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function toLocalDateTimeInputString(date) {
+      const datePart = toLocalDateInputString(date);
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${datePart}T${hh}:${mm}`;
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initApp();
+      switchTab('today');
+    });
+  </script>
+</body>
+</html>
