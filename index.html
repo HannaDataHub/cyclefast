@@ -283,16 +283,30 @@
             </p>
           </div>
 
-          <!-- Start & Target End Metadata -->
+          <!-- Start & Target End Metadata (Directly Tappable to Edit) -->
           <div class="w-full grid grid-cols-2 gap-3 mt-1 pt-3 border-t border-sand text-center">
-            <div class="bg-cream rounded-2xl p-2.5 border border-sand">
-              <p class="text-[11px] text-muted font-semibold" id="meta-left-label">Started</p>
-              <p class="text-xs font-bold text-ink mt-0.5" id="meta-left-value">—</p>
-            </div>
-            <div class="bg-cream rounded-2xl p-2.5 border border-sand">
-              <p class="text-[11px] text-muted font-semibold" id="meta-right-label">Target End</p>
+            <button
+              type="button"
+              onclick="openTimeAdjustModal('start')"
+              class="bg-cream hover:bg-blush-light/80 active:scale-[0.98] transition rounded-2xl p-2.5 border border-blush/80 text-center group"
+            >
+              <p class="text-[11px] text-muted font-semibold flex items-center justify-center gap-1">
+                <span id="meta-left-label">Started</span>
+                <span class="text-[10px] text-berry">✏️</span>
+              </p>
+              <p class="text-xs font-bold text-ink mt-0.5 group-hover:text-berry transition" id="meta-left-value">—</p>
+            </button>
+            <button
+              type="button"
+              onclick="openTimeAdjustModal('end')"
+              class="bg-cream hover:bg-blush-light/80 active:scale-[0.98] transition rounded-2xl p-2.5 border border-blush/80 text-center group"
+            >
+              <p class="text-[11px] text-muted font-semibold flex items-center justify-center gap-1">
+                <span id="meta-right-label">Target End</span>
+                <span class="text-[10px] text-berry">✏️</span>
+              </p>
               <p class="text-xs font-bold text-berry mt-0.5" id="meta-right-value">—</p>
-            </div>
+            </button>
           </div>
 
           <!-- Primary Action Button + Manual Time Adjust -->
@@ -305,15 +319,25 @@
               <span id="primary-fast-btn-text">End Fast & Nourish 🍓</span>
             </button>
 
-            <button
-              onclick="openTimeAdjustModal()"
-              class="w-full py-2 text-xs font-semibold text-muted hover:text-berry transition flex items-center justify-center gap-1"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/>
-              </svg>
-              <span id="adjust-time-link-text">Forgot to tap on time? Edit start/end timestamp</span>
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onclick="openTimeAdjustModal('start')"
+                class="py-2 px-3 rounded-xl bg-sand/70 hover:bg-blush-light text-xs font-bold text-mauve hover:text-berry transition flex items-center justify-center gap-1.5"
+              >
+                <span>✏️</span>
+                <span id="adjust-time-link-text">Edit Start & End</span>
+              </button>
+              <button
+                id="end-custom-time-btn"
+                type="button"
+                onclick="openEndAtCustomTimeModal()"
+                class="py-2 px-3 rounded-xl bg-berry-soft/80 hover:bg-blush text-xs font-bold text-berry transition flex items-center justify-center gap-1.5"
+              >
+                <span>🍓</span>
+                <span>End at Custom Time</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -359,55 +383,54 @@
       </section>
 
       <!-- =================================================================== -->
-      <!-- TAB 2: CYCLE & RULES (PERIOD LOGGER & CUSTOM DAY SCHEDULE)          -->
+      <!-- TAB 2: CYCLE & CUSTOM FASTING SCHEDULE                              -->
       <!-- =================================================================== -->
       <section id="tab-cycle" class="hidden space-y-5">
 
-        <!-- 1. Period Logger Card -->
+        <!-- 1. Log Period Dates Card -->
         <div class="bg-white/95 rounded-3xl p-5 border border-blush shadow-soft space-y-4">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="font-serif text-lg font-semibold text-mauve">Period & Cycle Log 🌸</h2>
-              <p class="text-xs text-muted font-medium">Day 1 is the first day of your flow</p>
+              <h2 class="font-serif text-lg font-semibold text-mauve">Cycle Tracking 🌸</h2>
+              <p class="text-xs text-muted font-medium mt-0.5">Log your period dates to auto-sync your daily rhythm</p>
             </div>
-            <div class="text-right bg-blush-light px-3 py-1.5 rounded-2xl border border-blush">
+            <div class="text-right bg-berry-soft px-3 py-1.5 rounded-2xl">
               <span class="block text-[10px] uppercase tracking-wider text-berry font-bold">Avg Cycle</span>
               <span id="avg-cycle-length" class="text-sm font-bold text-mauve">28 Days</span>
             </div>
           </div>
 
-          <!-- Log New Period Form -->
-          <form onsubmit="handleLogPeriod(event)" class="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label for="period-start-input" class="block text-xs font-bold text-ink mb-1">Period Start *</label>
-              <input
-                type="date"
-                id="period-start-input"
-                required
-                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
-              />
+          <form onsubmit="handleLogPeriod(event)" class="space-y-3 bg-cream p-3.5 rounded-2xl border border-sand">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="period-start-input" class="block text-[11px] font-bold text-ink mb-1">Period Start *</label>
+                <input
+                  type="date"
+                  id="period-start-input"
+                  required
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-blush text-xs font-semibold text-ink focus:outline-none focus:border-berry"
+                />
+              </div>
+              <div>
+                <label for="period-end-input" class="block text-[11px] font-bold text-ink mb-1">Period End (Opt.)</label>
+                <input
+                  type="date"
+                  id="period-end-input"
+                  class="w-full px-3 py-2 rounded-xl bg-white border border-blush text-xs font-semibold text-ink focus:outline-none focus:border-berry"
+                />
+              </div>
             </div>
-            <div>
-              <label for="period-end-input" class="block text-xs font-bold text-ink mb-1">Period End (Opt.)</label>
-              <input
-                type="date"
-                id="period-end-input"
-                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
-              />
-            </div>
-            <div class="col-span-2">
-              <button
-                type="submit"
-                class="w-full py-3 rounded-2xl bg-gradient-to-r from-mauve to-berry hover:opacity-95 text-white font-bold text-sm transition active:scale-[0.99] shadow-sm"
-              >
-                Save Period Dates 💕
-              </button>
-            </div>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-gradient-to-r from-berry to-[#E06D88] hover:opacity-95 text-white font-bold text-xs transition shadow-xs"
+            >
+              + Save Period Dates 💕
+            </button>
           </form>
 
-          <!-- Past Logged Cycles List -->
-          <div class="pt-2 border-t border-sand">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-muted mb-2.5">Logged Cycles</h3>
+          <!-- Logged Periods List -->
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-muted">Recent Cycle History</h3>
             <div id="period-history-list" class="space-y-2 max-h-44 overflow-y-auto pr-1">
               <!-- Populated by JS -->
             </div>
@@ -606,15 +629,17 @@
               type="datetime-local"
               id="modal-start-dt"
               required
+              oninput="syncModalDurationPreview('start')"
               class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
             />
           </div>
 
           <div id="modal-end-group" class="hidden">
-            <label for="modal-end-dt" class="block text-xs font-bold text-ink mb-1">Fast End Date & Time</label>
+            <label for="modal-end-dt" id="modal-end-label" class="block text-xs font-bold text-ink mb-1">Fast End Date & Time</label>
             <input
               type="datetime-local"
               id="modal-end-dt"
+              oninput="syncModalDurationPreview('end')"
               class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
             />
           </div>
@@ -624,12 +649,17 @@
             <input
               type="number"
               id="modal-target-hrs"
-              min="1"
+              min="0.5"
               max="72"
               step="0.5"
               value="16"
+              oninput="syncModalDurationPreview('target')"
               class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-blush text-sm font-medium text-ink focus:outline-none focus:border-berry"
             />
+          </div>
+
+          <div id="modal-duration-pill" class="hidden bg-blush-light/80 border border-blush rounded-2xl px-3.5 py-2 text-center">
+            <p id="modal-duration-text" class="text-xs font-bold text-mauve">Total Fasting Window: 16h 00m ✨</p>
           </div>
 
           <div class="flex gap-2.5 pt-2">
@@ -688,7 +718,7 @@
           icons: [
 			{ src: 'logo.jpg', sizes: '192x192', type: 'image/png' },
 			{ src: 'logo.jpg', sizes: '512x512', type: 'image/png' }
-			]
+          ]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
         const manifestLink = document.createElement('link');
@@ -1168,6 +1198,7 @@
       const primaryBtn = document.getElementById('primary-fast-btn');
       const primaryBtnText = document.getElementById('primary-fast-btn-text');
       const adjustLinkText = document.getElementById('adjust-time-link-text');
+      const endCustomBtn = document.getElementById('end-custom-time-btn');
       const notifNextText = document.getElementById('notif-next-alert-text');
       const icsBtnLabel = document.getElementById('ics-btn-label');
 
@@ -1223,98 +1254,79 @@
 
         primaryBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-gradient-to-r from-berry to-[#E06D88] hover:opacity-95 active:scale-[0.99] transition shadow-glow flex items-center justify-center gap-2 text-base';
         primaryBtnText.textContent = 'End Fast & Nourish 🍓';
-        adjustLinkText.textContent = 'Forgot to tap? Adjust fast start time';
+        adjustLinkText.textContent = 'Edit Start & Target End';
+        if (endCustomBtn) endCustomBtn.classList.remove('hidden');
 
         // 1-Hour Alert Info
         const oneHrBeforeEnd = new Date(end.getTime() - 3600 * 1000);
-        if (oneHrBeforeEnd > now) {
-          notifNextText.textContent = `Next 1-hr love note: ${formatShortDateTime(oneHrBeforeEnd)} (1 hr before eating window opens).`;
-        } else if (end > now) {
-          notifNextText.textContent = `Less than 1 hour left! Your fast finishes at ${formatShortDateTime(end)} ✨`;
+        if (remainingMs > 3600 * 1000) {
+          notifNextText.textContent = `1-hr heads-up alert scheduled for ${formatShortDateTime(oneHrBeforeEnd)} (1 hr before you can eat) 🌸`;
+          icsBtnLabel.textContent = `Save ${formatShortDateTime(oneHrBeforeEnd)} Alert (.ics) ✨`;
+        } else if (remainingMs > 0) {
+          notifNextText.textContent = `Less than 1 hour left! Your nourishing window opens at ${formatShortDateTime(end)} 🍓`;
+          icsBtnLabel.textContent = `Save ${formatShortDateTime(end)} Eat Alert (.ics) ✨`;
         } else {
-          notifNextText.textContent = `Target reached! Break your fast with something delicious & nourishing 🍓`;
+          notifNextText.textContent = `You’ve reached your fasting goal! Tap "End Fast & Nourish" whenever you’re ready 💕`;
+          icsBtnLabel.textContent = `Save Calendar Reminder (.ics) ✨`;
         }
-        icsBtnLabel.textContent = 'Save 1-Hr Before Fast Ends (.ics) ✨';
 
       } else {
-        // STATE B: EATING WINDOW (NOT FASTING)
+        // STATE B: EATING / NOURISHING WINDOW
         const eatingWindowHours = Math.max(1, 24 - todayTargetHours);
-        const eatingTargetMs = eatingWindowHours * 3600 * 1000;
+        const lastEnd = appState.lastFastEndTime
+          ? new Date(appState.lastFastEndTime)
+          : new Date(now.getTime() - 2 * 3600 * 1000);
 
-        let lastEnd = appState.lastFastEndTime ? new Date(appState.lastFastEndTime) : null;
-        let elapsedEatMs = lastEnd ? Math.max(0, now - lastEnd) : 0;
-        let nextFastStart = lastEnd ? new Date(lastEnd.getTime() + eatingTargetMs) : new Date(now.getTime() + eatingTargetMs);
-        let progress = lastEnd ? Math.min(1, elapsedEatMs / eatingTargetMs) : 0.25;
+        const nextFastStart = new Date(lastEnd.getTime() + eatingWindowHours * 3600 * 1000);
+        const elapsedEatMs = Math.max(0, now - lastEnd);
+        const eatTotalMs = eatingWindowHours * 3600 * 1000;
+        const remainingEatMs = nextFastStart - now;
+        const progress = Math.min(1, elapsedEatMs / eatTotalMs);
 
         ring.setAttribute('stroke', 'url(#eatGradient)');
         ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
 
         statusBadge.className = 'inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-champagne-soft text-mauve mb-2';
         statusDot.className = 'w-2 h-2 rounded-full bg-champagne';
-        statusText.textContent = 'Nourishment & Glow Window 🍓';
+        statusText.textContent = 'Nourishing Window 🍓';
 
-        if (lastEnd) {
-          primaryLabel.textContent = 'Time Since Last Fast';
-          mainClock.textContent = formatDurationHMS(elapsedEatMs);
-          const remEatMs = nextFastStart - now;
-          subInfo.textContent = remEatMs > 0
-            ? `${formatHoursMinutes(remEatMs / 3600000)} left in ${eatingWindowHours}h nourish window`
-            : 'Ready whenever you are for your next fast ✨';
+        primaryLabel.textContent = 'Time Since Last Fast';
+        mainClock.textContent = formatDurationHMS(elapsedEatMs);
+
+        if (remainingEatMs > 0 && appState.lastFastEndTime) {
+          subInfo.textContent = `Next fast in ${formatHoursMinutes(remainingEatMs / 3600000)}`;
         } else {
-          primaryLabel.textContent = 'Ready to Begin';
-          mainClock.textContent = `${todayTargetHours}h Fast`;
-          subInfo.textContent = `Tap below after your final meal 💕`;
+          subInfo.textContent = `Ready for ${todayTargetHours}h fast ✨`;
         }
 
-        percentPill.textContent = `${eatingWindowHours}h Nourish / ${todayTargetHours}h Fast`;
-        milestoneText.textContent = 'Enjoy balanced, joyful meals that love your hormones back 🥗💗';
+        percentPill.textContent = `Cycle Day ${currentCycleDay} • ${todayTargetHours}h rule`;
+        milestoneText.textContent = 'Enjoy nourishing your body with love & zero guilt 🥗🍓✨';
 
         metaLeftLabel.textContent = 'Last Fast Ended';
-        metaLeftValue.textContent = lastEnd ? formatShortDateTime(lastEnd) : 'Not logged yet';
-        metaRightLabel.textContent = 'Next Fast Target';
-        metaRightValue.textContent = formatShortDateTime(nextFastStart);
+        metaLeftValue.textContent = appState.lastFastEndTime ? formatShortDateTime(lastEnd) : 'Not logged yet';
+        metaRightLabel.textContent = 'Suggested Next Start';
+        metaRightValue.textContent = appState.lastFastEndTime ? formatShortDateTime(nextFastStart) : 'Whenever ready';
 
         primaryBtn.className = 'w-full py-3.5 px-5 rounded-2xl font-bold text-white bg-gradient-to-r from-mauve to-berry hover:opacity-95 active:scale-[0.99] transition shadow-glow flex items-center justify-center gap-2 text-base';
         primaryBtnText.textContent = `Start ${todayTargetHours}h Fast ✨`;
-        adjustLinkText.textContent = 'Already started fasting? Log custom start time';
+        adjustLinkText.textContent = 'Custom Start & End';
+        if (endCustomBtn) endCustomBtn.classList.add('hidden');
 
         // 1-Hour Alert Info
         const oneHrBeforeNextFast = new Date(nextFastStart.getTime() - 3600 * 1000);
-        notifNextText.textContent = `Next 1-hr love note: ${formatShortDateTime(oneHrBeforeNextFast)} (1 hr before next fast begins).`;
-        icsBtnLabel.textContent = 'Save 1-Hr Before Fast Starts (.ics) ✨';
+        if (appState.lastFastEndTime && remainingEatMs > 3600 * 1000) {
+          notifNextText.textContent = `1-hr heads-up alert set for ${formatShortDateTime(oneHrBeforeNextFast)} (1 hr before your next fast starts) 🌙`;
+          icsBtnLabel.textContent = `Save ${formatShortDateTime(oneHrBeforeNextFast)} Alert (.ics) ✨`;
+        } else {
+          notifNextText.textContent = `Tap "Start ${todayTargetHours}h Fast" after your last meal to begin tracking 🌸`;
+          icsBtnLabel.textContent = `Save Calendar Reminder (.ics) ✨`;
+        }
       }
     }
 
     /**
-     * 7. NOTIFICATIONS & DOWNLOADABLE .ICS CALENDAR ALERTS
+     * 7. NOTIFICATIONS & .ICS CALENDAR GENERATOR
      */
-    async function toggleBrowserNotifications() {
-      if (!('Notification' in window)) {
-        showToast('Browser alerts not supported here — use the .ics Calendar button below 💕');
-        return;
-      }
-
-      if (!appState.notificationsEnabled) {
-        const permission = await Notification.requestPermission();
-        if (permission === 'granted') {
-          appState.notificationsEnabled = true;
-          saveState();
-          renderNotificationToggle();
-          showToast('1-hour gentle alerts enabled! ✨🔔');
-          new Notification('CycleFast ✨ Alerts Active', {
-            body: 'We’ll send you a gentle reminder 1 hour before your fast ends or begins 💕'
-          });
-        } else {
-          showToast('Permission blocked—use the 1-Hr Lock Screen Alert (.ics) button below!');
-        }
-      } else {
-        appState.notificationsEnabled = false;
-        saveState();
-        renderNotificationToggle();
-        showToast('Browser alerts paused.');
-      }
-    }
-
     function renderNotificationToggle() {
       const btn = document.getElementById('notif-toggle-btn');
       const knob = document.getElementById('notif-toggle-knob');
@@ -1333,6 +1345,38 @@
       }
     }
 
+    async function toggleBrowserNotifications() {
+      if (appState.notificationsEnabled) {
+        appState.notificationsEnabled = false;
+        saveState();
+        renderNotificationToggle();
+        showToast('In-app notifications turned off.');
+        return;
+      }
+
+      if (!('Notification' in window)) {
+        showToast('Browser notifications unsupported here—use the .ics calendar button below!');
+        return;
+      }
+
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          appState.notificationsEnabled = true;
+          saveState();
+          renderNotificationToggle();
+          showToast('1-hour gentle reminders enabled! 🔔✨');
+          new Notification('CycleFast 🌸', {
+            body: 'Notifications are active! I will gently remind you 1 hour before your window changes 💕'
+          });
+        } else {
+          showToast('Permission blocked. Tap the .ics Calendar button below for lock-screen alerts!');
+        }
+      } catch (err) {
+        showToast('Use the .ics Calendar button below for reliable phone alerts!');
+      }
+    }
+
     function checkAndFireScheduledNotifications() {
       if (!appState.notificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') {
         return;
@@ -1342,30 +1386,32 @@
       const oneHourMs = 3600 * 1000;
 
       if (appState.activeFast) {
-        const endMs = new Date(appState.activeFast.startTime).getTime() + appState.activeFast.targetHours * oneHourMs;
-        const alertWindowStart = endMs - oneHourMs;
-        const key = 'end-' + appState.activeFast.startTime;
+        const startMs = new Date(appState.activeFast.startTime).getTime();
+        const endMs = startMs + appState.activeFast.targetHours * oneHourMs;
+        const alertTime = endMs - oneHourMs;
+        const key = `end-1h-${endMs}`;
 
-        if (now >= alertWindowStart && now < endMs && !appState.notifiedMilestones[key]) {
+        if (now >= alertTime && now < endMs && !appState.notifiedMilestones[key]) {
           appState.notifiedMilestones[key] = true;
           saveState();
-          new Notification('CycleFast ✨ 1 Hour Left, Gorgeous!', {
-            body: `Your ${appState.activeFast.targetHours}h fast finishes in 1 hour (${formatShortDateTime(new Date(endMs))}) 🍓`
+          new Notification('CycleFast 🍓 1 Hour Left!', {
+            body: 'Almost there, gorgeous! Only 1 hour remaining until your nourishing window opens ✨'
           });
         }
       } else if (appState.lastFastEndTime) {
         const cycleDay = getCycleDayForDate(new Date());
         const targetHours = getTargetHoursForDay(cycleDay);
-        const eatingHours = Math.max(1, 24 - targetHours);
-        const nextStartMs = new Date(appState.lastFastEndTime).getTime() + eatingHours * oneHourMs;
-        const alertWindowStart = nextStartMs - oneHourMs;
-        const key = 'start-' + appState.lastFastEndTime;
+        const eatingWindowHours = Math.max(1, 24 - targetHours);
+        const lastEndMs = new Date(appState.lastFastEndTime).getTime();
+        const nextFastStartMs = lastEndMs + eatingWindowHours * oneHourMs;
+        const alertTime = nextFastStartMs - oneHourMs;
+        const key = `start-1h-${nextFastStartMs}`;
 
-        if (now >= alertWindowStart && now < nextStartMs && !appState.notifiedMilestones[key]) {
+        if (now >= alertTime && now < nextFastStartMs && !appState.notifiedMilestones[key]) {
           appState.notifiedMilestones[key] = true;
           saveState();
-          new Notification('CycleFast 🌸 1 Hour Until Fasting Begins', {
-            body: `Enjoy your last nourishing bite—your Cycle Day ${cycleDay} (${targetHours}h) fast starts in 1 hour ✨`
+          new Notification('CycleFast 🌙 Fast Starts in 1 Hour', {
+            body: `Time to wrap up your last meal with love! Your ${targetHours}h fast (Cycle Day ${cycleDay}) starts in 1 hour 💕`
           });
         }
       }
@@ -1378,19 +1424,22 @@
       let description;
 
       if (appState.activeFast) {
-        const fastEnd = new Date(new Date(appState.activeFast.startTime).getTime() + appState.activeFast.targetHours * 3600 * 1000);
-        eventStart = new Date(Math.max(now.getTime() + 5 * 60000, fastEnd.getTime() - 3600 * 1000));
-        summary = `CycleFast ✨ 1 Hr Until Eating Window (${appState.activeFast.targetHours}h Fast)`;
-        description = `Almost there, gorgeous! Your ${appState.activeFast.targetHours}-hour cycle-synced fast finishes at ${formatShortDateTime(fastEnd)}.`;
+        const start = new Date(appState.activeFast.startTime);
+        const end = new Date(start.getTime() + appState.activeFast.targetHours * 3600 * 1000);
+        const oneHrBefore = new Date(end.getTime() - 3600 * 1000);
+        eventStart = oneHrBefore > now ? oneHrBefore : end;
+        summary = 'CycleFast 🍓 1 Hr Until You Can Eat!';
+        description = `You did amazing! Your ${appState.activeFast.targetHours}h fast finishes at ${formatShortDateTime(end)} ✨`;
       } else {
         const cycleDay = getCycleDayForDate(now);
         const targetHours = getTargetHoursForDay(cycleDay);
-        const eatingHours = Math.max(1, 24 - targetHours);
-        const base = appState.lastFastEndTime ? new Date(appState.lastFastEndTime) : now;
-        const nextFastStart = new Date(base.getTime() + eatingHours * 3600 * 1000);
-        eventStart = new Date(Math.max(now.getTime() + 5 * 60000, nextFastStart.getTime() - 3600 * 1000));
-        summary = `CycleFast 🌸 1 Hr Until Fast Begins (Day ${cycleDay} • ${targetHours}h)`;
-        description = `Wrap up your final meal with love! Your Day ${cycleDay} fast (${targetHours} hours) starts at ${formatShortDateTime(nextFastStart)}.`;
+        const eatingWindowHours = Math.max(1, 24 - targetHours);
+        const lastEnd = appState.lastFastEndTime ? new Date(appState.lastFastEndTime) : now;
+        const nextStart = new Date(lastEnd.getTime() + eatingWindowHours * 3600 * 1000);
+        const oneHrBefore = new Date(nextStart.getTime() - 3600 * 1000);
+        eventStart = oneHrBefore > now ? oneHrBefore : new Date(now.getTime() + 3600 * 1000);
+        summary = 'CycleFast 🌙 Fasting Starts in 1 Hour';
+        description = `Prepare your last nourishing meal! Your ${targetHours}h fast for Cycle Day ${cycleDay} begins in 1 hour 💕`;
       }
 
       const eventEnd = new Date(eventStart.getTime() + 15 * 60000);
@@ -1426,44 +1475,41 @@
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      showToast('Calendar reminder (.ics) saved! Open it to add to your phone calendar 💕');
+      showToast('Calendar alert downloaded! Open it to add to your phone ✨');
     }
 
     /**
-     * 8. PERIOD LOGGING & CUSTOM CYCLE RULES
+     * 8. PERIOD & CYCLE SCHEDULE HANDLERS
      */
     function handleLogPeriod(e) {
       e.preventDefault();
-      const startInput = document.getElementById('period-start-input').value;
-      const endInput = document.getElementById('period-end-input').value;
+      const startDate = document.getElementById('period-start-input').value;
+      const endDate = document.getElementById('period-end-input').value;
 
-      if (!startInput) return;
-      if (endInput && endInput < startInput) {
-        showToast('Period end date cannot be before start date.');
+      if (!startDate) {
+        showToast('Please select a period start date.');
+        return;
+      }
+      if (endDate && endDate < startDate) {
+        showToast('End date cannot be earlier than start date.');
         return;
       }
 
-      appState.periods.unshift({
-        id: 'period-' + Date.now(),
-        startDate: startInput,
-        endDate: endInput || ''
-      });
-
-      const uniqueMap = new Map();
-      appState.periods.forEach(p => {
-        if (!uniqueMap.has(p.startDate)) uniqueMap.set(p.startDate, p);
-      });
-      appState.periods = Array.from(uniqueMap.values()).sort((a, b) => b.startDate.localeCompare(a.startDate));
-
-      if (appState.activeFast) {
-        const newDay = getCycleDayForDate(new Date());
-        appState.activeFast.cycleDay = newDay;
-        appState.activeFast.targetHours = getTargetHoursForDay(newDay);
+      const existingIdx = appState.periods.findIndex(p => p.startDate === startDate);
+      if (existingIdx !== -1) {
+        appState.periods[existingIdx].endDate = endDate;
+      } else {
+        appState.periods.push({
+          id: 'period-' + Date.now(),
+          startDate,
+          endDate: endDate || ''
+        });
       }
 
+      appState.periods.sort((a, b) => b.startDate.localeCompare(a.startDate));
       saveState();
       renderAll();
-      showToast('Period dates saved & cycle rhythm updated 🌸');
+      showToast('Cycle dates saved & synced with love 🌸');
     }
 
     function deletePeriodEntry(id) {
@@ -1474,33 +1520,30 @@
     }
 
     function applyBulkSchedule() {
-      const from = Math.max(1, Math.min(32, parseInt(document.getElementById('bulk-from').value, 10) || 1));
-      const to = Math.max(from, Math.min(32, parseInt(document.getElementById('bulk-to').value, 10) || 32));
-      const hours = Math.max(0, Math.min(24, parseFloat(document.getElementById('bulk-hours').value) || 0));
+      const fromDay = Math.max(1, Math.min(35, parseInt(document.getElementById('bulk-from').value, 10) || 1));
+      const toDay = Math.max(fromDay, Math.min(35, parseInt(document.getElementById('bulk-to').value, 10) || fromDay));
+      const hrs = Math.max(0, Math.min(72, parseFloat(document.getElementById('bulk-hours').value) || 0));
 
-      for (let d = from; d <= to; d++) {
-        appState.cycleRules[d] = hours;
+      for (let d = fromDay; d <= toDay; d++) {
+        appState.cycleRules[d] = hrs;
       }
-      renderCycleRulesTable();
-      showToast(`Applied ${hours}h fast to Days ${from}–${to}. Tap Save My Schedule ✨`);
+      saveState();
+      renderAll();
+      showToast(`Applied ${hrs}h fast to Days ${fromDay}–${toDay} ✨`);
     }
 
     function saveCycleRules() {
       const inputs = document.querySelectorAll('.cycle-rule-input');
-      inputs.forEach(input => {
-        const day = parseInt(input.dataset.day, 10);
-        const val = parseFloat(input.value);
-        appState.cycleRules[day] = isNaN(val) ? 13 : Math.max(0, Math.min(24, val));
+      inputs.forEach(inp => {
+        const day = parseInt(inp.dataset.day, 10);
+        const val = parseFloat(inp.value);
+        if (!isNaN(day) && !isNaN(val)) {
+          appState.cycleRules[day] = Math.max(0, Math.min(72, val));
+        }
       });
-
-      if (appState.activeFast) {
-        const currentDay = getCycleDayForDate(new Date());
-        appState.activeFast.targetHours = getTargetHoursForDay(currentDay);
-      }
-
       saveState();
       renderAll();
-      showToast('Your custom cycle schedule is saved 💕');
+      showToast('Your custom cycle fasting schedule is saved! 💕');
     }
 
     function restoreDefaultSchedule() {
@@ -1513,29 +1556,124 @@
     /**
      * 9. MODALS: MANUAL TIMESTAMP ADJUSTMENTS & HISTORY EDITING
      */
-    function openTimeAdjustModal() {
+    function openTimeAdjustModal(focusField = 'start') {
       const modal = document.getElementById('modal-backdrop');
       const modeInput = document.getElementById('modal-mode');
       const title = document.getElementById('modal-title');
       const startInput = document.getElementById('modal-start-dt');
       const endGroup = document.getElementById('modal-end-group');
+      const endLabel = document.getElementById('modal-end-label');
+      const endInput = document.getElementById('modal-end-dt');
       const targetGroup = document.getElementById('modal-target-group');
+      const targetInput = document.getElementById('modal-target-hrs');
+      const durationPill = document.getElementById('modal-duration-pill');
 
-      endGroup.classList.add('hidden');
-      targetGroup.classList.add('hidden');
+      endGroup.classList.remove('hidden');
+      targetGroup.classList.remove('hidden');
+      durationPill.classList.remove('hidden');
 
       if (appState.activeFast) {
         modeInput.value = 'adjust-active';
-        title.textContent = 'Edit Active Fast Start Time ✨';
-        startInput.value = toLocalDateTimeInputString(new Date(appState.activeFast.startTime));
+        title.textContent = 'Edit Fast Start & Target End ✨';
+        endLabel.textContent = 'Target Fast End Date & Time';
+        const startObj = new Date(appState.activeFast.startTime);
+        const endObj = new Date(startObj.getTime() + appState.activeFast.targetHours * 3600 * 1000);
+        startInput.value = toLocalDateTimeInputString(startObj);
+        endInput.value = toLocalDateTimeInputString(endObj);
+        targetInput.value = appState.activeFast.targetHours;
       } else {
         modeInput.value = 'start-retroactive';
-        title.textContent = 'Start Fast With Custom Time 🌸';
-        startInput.value = toLocalDateTimeInputString(new Date(Date.now() - 3600 * 1000));
+        title.textContent = 'Set Fast Start & Target End 🌸';
+        endLabel.textContent = 'Target Fast End Date & Time';
+        const now = new Date();
+        const defaultStart = appState.lastFastEndTime
+          ? new Date(appState.lastFastEndTime)
+          : new Date(now.getTime() - 3600 * 1000);
+        const defaultHrs = getTargetHoursForDay(getCycleDayForDate(defaultStart));
+        const defaultEnd = new Date(defaultStart.getTime() + defaultHrs * 3600 * 1000);
+        startInput.value = toLocalDateTimeInputString(defaultStart);
+        endInput.value = toLocalDateTimeInputString(defaultEnd);
+        targetInput.value = defaultHrs;
       }
 
+      syncModalDurationPreview('init');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+
+      setTimeout(() => {
+        if (focusField === 'end') endInput.focus();
+        else startInput.focus();
+      }, 60);
+    }
+
+    function openEndAtCustomTimeModal() {
+      if (!appState.activeFast) return;
+      const modal = document.getElementById('modal-backdrop');
+      const modeInput = document.getElementById('modal-mode');
+      const title = document.getElementById('modal-title');
+      const startInput = document.getElementById('modal-start-dt');
+      const endGroup = document.getElementById('modal-end-group');
+      const endLabel = document.getElementById('modal-end-label');
+      const endInput = document.getElementById('modal-end-dt');
+      const targetGroup = document.getElementById('modal-target-group');
+      const targetInput = document.getElementById('modal-target-hrs');
+      const durationPill = document.getElementById('modal-duration-pill');
+
+      modeInput.value = 'complete-active-custom';
+      title.textContent = 'Complete Fast & Log Times 🍓';
+      endLabel.textContent = 'Actual Fast End Date & Time';
+      endGroup.classList.remove('hidden');
+      targetGroup.classList.remove('hidden');
+      durationPill.classList.remove('hidden');
+
+      startInput.value = toLocalDateTimeInputString(new Date(appState.activeFast.startTime));
+      endInput.value = toLocalDateTimeInputString(new Date());
+      targetInput.value = appState.activeFast.targetHours;
+
+      syncModalDurationPreview('init');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => endInput.focus(), 60);
+    }
+
+    function syncModalDurationPreview(changedField) {
+      const mode = document.getElementById('modal-mode').value;
+      const startVal = document.getElementById('modal-start-dt').value;
+      const endVal = document.getElementById('modal-end-dt').value;
+      const targetInput = document.getElementById('modal-target-hrs');
+      const endInput = document.getElementById('modal-end-dt');
+      const durationText = document.getElementById('modal-duration-text');
+
+      if (!startVal) return;
+      const startDate = new Date(startVal);
+      if (isNaN(startDate.getTime())) return;
+
+      const isActiveTargetMode = mode === 'adjust-active' || mode === 'start-retroactive';
+
+      if (isActiveTargetMode) {
+        if (changedField === 'end' && endVal) {
+          const endDate = new Date(endVal);
+          if (!isNaN(endDate.getTime()) && endDate > startDate) {
+            const hrs = Number(((endDate - startDate) / 3600000).toFixed(2));
+            targetInput.value = hrs;
+          }
+        } else if (changedField === 'start' || changedField === 'target') {
+          const hrs = Math.max(0.5, parseFloat(targetInput.value) || 16);
+          const newEnd = new Date(startDate.getTime() + hrs * 3600 * 1000);
+          endInput.value = toLocalDateTimeInputString(newEnd);
+        }
+      }
+
+      const finalEndVal = endInput.value;
+      if (finalEndVal) {
+        const endDate = new Date(finalEndVal);
+        const diffHrs = (endDate - startDate) / 3600000;
+        if (diffHrs > 0) {
+          durationText.textContent = `Fasting Window: ${formatHoursMinutes(diffHrs)} ✨`;
+        } else {
+          durationText.textContent = 'End time must be after start time 💕';
+        }
+      }
     }
 
     function openManualPastFastModal(editId = null) {
@@ -1545,12 +1683,16 @@
       const title = document.getElementById('modal-title');
       const startInput = document.getElementById('modal-start-dt');
       const endGroup = document.getElementById('modal-end-group');
+      const endLabel = document.getElementById('modal-end-label');
       const endInput = document.getElementById('modal-end-dt');
       const targetGroup = document.getElementById('modal-target-group');
       const targetInput = document.getElementById('modal-target-hrs');
+      const durationPill = document.getElementById('modal-duration-pill');
 
       endGroup.classList.remove('hidden');
       targetGroup.classList.remove('hidden');
+      durationPill.classList.remove('hidden');
+      endLabel.textContent = 'Fast End Date & Time';
 
       if (editId) {
         const entry = appState.fastHistory.find(f => f.id === editId);
@@ -1572,6 +1714,7 @@
         targetInput.value = getTargetHoursForDay(getCycleDayForDate(now));
       }
 
+      syncModalDurationPreview('init');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
@@ -1597,26 +1740,73 @@
           showToast('Start time cannot be in the future.');
           return;
         }
+        let updatedTargetHours = targetVal;
+        if (endVal) {
+          const endDate = new Date(endVal);
+          if (endDate <= startDate) {
+            showToast('Target end time must be after start time.');
+            return;
+          }
+          updatedTargetHours = Number(((endDate - startDate) / 3600000).toFixed(2));
+        }
         appState.activeFast.startTime = startDate.toISOString();
+        appState.activeFast.targetHours = updatedTargetHours;
         saveState();
         closeModal();
         renderAll();
-        showToast('Active fast start time updated ✨');
+        showToast(`Updated! Start & ${formatHoursMinutes(updatedTargetHours)} target saved ✨`);
       } else if (mode === 'start-retroactive') {
         if (startDate > new Date()) {
           showToast('Start time cannot be in the future.');
           return;
         }
         const day = getCycleDayForDate(startDate);
+        let customTarget = targetVal;
+        if (endVal) {
+          const endDate = new Date(endVal);
+          if (endDate <= startDate) {
+            showToast('Target end time must be after start time.');
+            return;
+          }
+          customTarget = Number(((endDate - startDate) / 3600000).toFixed(2));
+        }
         appState.activeFast = {
           startTime: startDate.toISOString(),
-          targetHours: getTargetHoursForDay(day),
+          targetHours: customTarget,
           cycleDay: day
         };
         saveState();
         closeModal();
         renderAll();
-        showToast('Retroactive fast started 🌸');
+        showToast(`Fast started with custom start & end times 🌸`);
+      } else if (mode === 'complete-active-custom' && appState.activeFast) {
+        if (!endVal) {
+          showToast('Please select an end date & time.');
+          return;
+        }
+        const endDate = new Date(endVal);
+        if (endDate <= startDate) {
+          showToast('End time must be after start time.');
+          return;
+        }
+        const actualHours = Number(((endDate - startDate) / 3600000).toFixed(2));
+        const day = appState.activeFast.cycleDay || getCycleDayForDate(startDate);
+
+        appState.fastHistory.unshift({
+          id: 'fast-' + Date.now(),
+          startTime: startDate.toISOString(),
+          endTime: endDate.toISOString(),
+          targetHours: targetVal,
+          actualHours,
+          cycleDay: day
+        });
+        appState.fastHistory.sort((a, b) => new Date(b.endTime) - new Date(a.endTime));
+        appState.lastFastEndTime = endDate.toISOString();
+        appState.activeFast = null;
+        saveState();
+        closeModal();
+        renderAll();
+        showToast(`Fast completed & logged (${formatHoursMinutes(actualHours)}) 🍓✨`);
       } else if (mode === 'add-history' || mode === 'edit-history') {
         if (!endVal) {
           showToast('Please select an end date & time.');
